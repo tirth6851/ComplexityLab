@@ -22,8 +22,6 @@ import { setPlaygroundHandoff } from "@/lib/playground-handoff";
 import { isExecutable } from "@/lib/execute/languages";
 import type { CodeAnalysis } from "@/lib/ai/types";
 
-const MIN_SCAN_MS = 650;
-
 export interface AnalyzerWorkbenchProps {
   initialLanguage?: LanguageId;
   /** Streams in after first paint; never blocks the editor. */
@@ -192,15 +190,12 @@ export function AnalyzerWorkbench({
     setStatus("analyzing");
     setError(null);
     try {
-      const [res] = await Promise.all([
-        fetch("/api/analyze", {
-          method: "POST",
-          signal: controller.signal,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code, language }),
-        }),
-        new Promise((resolve) => setTimeout(resolve, MIN_SCAN_MS)),
-      ]);
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, language }),
+      });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as
           | { error?: string }
