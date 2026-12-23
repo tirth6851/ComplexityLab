@@ -3,8 +3,6 @@
  *
  * Monaco can't run in jsdom so CodeEditor is stubbed with a plain <textarea>.
  * fetch is stubbed via vi.stubGlobal so network calls never hit the network.
- * The 650ms MIN_SCAN_MS floor is handled by using real timers and a generous
- * waitFor timeout â€” fake timers interact poorly with React's scheduler in jsdom.
  *
  * Covers: initial state, language switch, sample selection, double-trigger guard,
  * Ctrl/âŒ˜+Enter keyboard shortcut, successful analysis, HTTP error, network error.
@@ -94,9 +92,6 @@ function getAnalyzeButton() {
 
 // â”€â”€ Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-// The analysis flow tests wait for the real 650ms MIN_SCAN_MS floor to pass.
-// Using a waitFor timeout of 2000ms leaves plenty of headroom within the
-// 5-second test default.
 const ANALYSIS_TIMEOUT = 2000;
 
 beforeEach(() => {
@@ -272,7 +267,7 @@ describe("AnalyzerWorkbench â€” analysis flow", () => {
 
     fireEvent.click(getAnalyzeButton());
 
-    // Network errors cause Promise.all to reject immediately (no 650ms floor)
+    // Network errors reject the request immediately
     // so waitFor finds the error state quickly.
     await waitFor(
       () => expect(screen.getByText("Analysis failed")).toBeInTheDocument(),
