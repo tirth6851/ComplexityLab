@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { CodeEditor } from "./code-editor";
 import { IntroStrip } from "./intro-strip";
+import { ProfileSync, type AnalyzerProfile } from "./profile-sync";
 import { ResultsPanel, type AnalyzerStatus } from "./results-panel";
 import { SaveActions } from "./save-actions";
 import {
@@ -25,10 +26,13 @@ const MIN_SCAN_MS = 650;
 
 export interface AnalyzerWorkbenchProps {
   initialLanguage?: LanguageId;
+  /** Streams in after first paint; never blocks the editor. */
+  profile?: Promise<AnalyzerProfile>;
 }
 
 export function AnalyzerWorkbench({
   initialLanguage = "typescript",
+  profile,
 }: AnalyzerWorkbenchProps) {
   const router = useRouter();
   const [language, setLanguage] = React.useState<LanguageId>(initialLanguage);
@@ -48,11 +52,23 @@ export function AnalyzerWorkbench({
   } | null>(null);
   const [activities, setActivities] = React.useState<ActivityToastItem[]>([]);
   const [analysisProgress, setAnalysisProgress] = React.useState(0);
+  const [canSave, setCanSave] = React.useState(true);
+  /** Once the user has done anything, a late profile must not swap their code. */
+  const touchedRef = React.useRef(false);
+
+  function onProfileLoaded({ canSave, preferredLanguage }: AnalyzerProfile) {
+    setCanSave(canSave);
+    if (!preferredLanguage || touchedRef.current) return;
+    setLanguage(preferredLanguage);
+    setSampleId(SAMPLES[preferredLanguage][0].id);
+    setCode(SAMPLES[preferredLanguage][0].code);
+  }
 
   /* eslint-disable react-hooks/set-state-in-effect -- one-shot sessionStorage consume */
   React.useEffect(() => {
     const handoff = takeAnalyzerHandoff();
     if (!handoff) return;
+    touchedRef.current = true;
     setLanguage(handoff.language);
     setSampleId("");
     setCode(handoff.code);
@@ -65,6 +81,7 @@ export function AnalyzerWorkbench({
   const empty = code.trim().length === 0;
 
   function onLanguageChange(next: LanguageId) {
+    touchedRef.current = true;
     setLanguage(next);
     // Keep current sample selection if it was custom; otherwise reset to first sample of new language
     if (sampleId !== "__custom__") {
@@ -73,6 +90,7 @@ export function AnalyzerWorkbench({
   }
 
   function onSampleChange(id: string) {
+    touchedRef.current = true;
     setSampleId(id);
     if (id === "__custom__") {
       setCode("");
@@ -132,6 +150,7 @@ export function AnalyzerWorkbench({
 
   async function onUploadFile(file: File | null) {
     if (!file) return;
+    touchedRef.current = true;
 
     const activityId = `upload-${Date.now()}-${file.name}`;
     upsertActivity({
@@ -206,6 +225,7 @@ export function AnalyzerWorkbench({
 
   function requestAnalyze() {
     if (empty || status === "analyzing") return;
+    touchedRef.current = true;
     void analyze();
   }
 
@@ -260,6 +280,12 @@ export function AnalyzerWorkbench({
   return (
     <div className="mx-auto w-full max-w-[1540px] min-w-0 space-y-6 sm:space-y-8">
       <IntroStrip />
+
+      {profile && (
+        <React.Suspense fallback={null}>
+          <ProfileSync profile={profile} onLoaded={onProfileLoaded} />
+        </React.Suspense>
+      )}
 
       <section className="min-w-0 overflow-hidden rounded-ds-xl border border-line-subtle bg-gradient-to-br from-card via-card to-surface-panel/70 shadow-ds-xl">
         <div className="flex min-w-0 flex-col gap-5 border-b border-line-subtle bg-surface-panel/45 p-4 sm:p-6 lg:flex-row lg:items-end lg:justify-between">
@@ -344,7 +370,11 @@ export function AnalyzerWorkbench({
             <div className="relative min-w-0 overflow-hidden bg-[#050816] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
               <CodeEditor
                 value={code}
-                onChange={setCode}
+                onChange={(next) => {
+                  // Monaco also reports programmatic changes; those match state.
+                  if (next !== code) touchedRef.current = true;
+                  setCode(next);
+                }}
                 language={monacoLanguage}
                 height="clamp(360px, 62dvh, 620px)"
                 onRun={requestAnalyze}
@@ -425,6 +455,7 @@ export function AnalyzerWorkbench({
                       analysis={analysis}
                       code={analyzed.code}
                       language={analyzed.language}
+                      disabled={!canSave}
                     />
                     <Button
                       variant="outline"

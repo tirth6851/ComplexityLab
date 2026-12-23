@@ -7,6 +7,7 @@ import { AchievementGrid } from "@/components/progress/achievement-grid";
 import { ActivityChart } from "@/components/progress/activity-chart";
 import { ProgressOverview } from "@/components/readouts/progress-overview";
 import { buttonClassName } from "@/components/ui/button";
+import { DataUnavailableNotice } from "@/components/ui/data-unavailable-notice";
 import {
   getProgress,
   listXpHistory,
@@ -47,6 +48,11 @@ export default async function ProgressPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
+      {!progressRes.ok && (
+        <DataUnavailableNotice title="Your progress is unavailable right now.">
+          The levels and streaks below are placeholders, not your real totals.
+        </DataUnavailableNotice>
+      )}
       <section className="overflow-hidden rounded-ds-xl border border-line-subtle bg-gradient-to-br from-primary/12 via-card/90 to-card shadow-ds-xl">
         <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>

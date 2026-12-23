@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { AnalyzerWorkbench } from "@/components/analyzer/analyzer-workbench";
+import type { AnalyzerProfile } from "@/components/analyzer/profile-sync";
 import { getOrCreateProfile } from "@/lib/db/profiles";
-import { isLanguageId, type LanguageId } from "@/lib/analysis/languages";
+import { isLanguageId } from "@/lib/analysis/languages";
+
+/** Per-user page: the profile below is read from the signed-in session. */
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Analyzer · ComplexityLab",
@@ -9,14 +13,18 @@ export const metadata: Metadata = {
     "Paste code, run the analyzer, and see its time and space complexity broken down on the gradient.",
 };
 
-export default async function AnalyzerPage() {
-  // Honor the profile's preferred language; fall back gracefully when the
-  // database is unreachable or the stored value is stale/unknown.
+async function loadAnalyzerProfile(): Promise<AnalyzerProfile> {
   const profile = await getOrCreateProfile();
-  const preferred = profile.ok ? profile.data.preferredLanguage : "typescript";
-  const initialLanguage: LanguageId = isLanguageId(preferred)
-    ? preferred
-    : "typescript";
+  if (!profile.ok) return { canSave: false, preferredLanguage: null };
+  const preferred = profile.data.preferredLanguage;
+  return {
+    canSave: true,
+    preferredLanguage: isLanguageId(preferred) ? preferred : null,
+  };
+}
 
-  return <AnalyzerWorkbench initialLanguage={initialLanguage} />;
+export default function AnalyzerPage() {
+  // Deliberately not awaited: the editor renders at once and the workbench
+  // applies the preferred language when (if) the profile arrives.
+  return <AnalyzerWorkbench profile={loadAnalyzerProfile()} />;
 }
