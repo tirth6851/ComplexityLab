@@ -25,7 +25,7 @@ export const groqChatProvider: ChatProvider = {
     yield* groqStream(messages, {
       model: process.env.CHAT_MODEL ?? DEFAULT_CHAT_MODEL,
       temperature: 0.7,
-      maxTokens: 1024,
+      maxTokens: 2048,
       signal: opts?.signal,
       onUsage: opts?.onUsage,
     });

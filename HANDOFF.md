@@ -208,7 +208,7 @@ The other developer owns: `/chat/page.tsx`, `components/chat/`.
 
 **Technical debt (F4 Backend):**
 - `supabase/migrations/20260616000300_chat.sql` must be applied to `hhnmxyyrihrpyerdmgdw` (tracked as B7)
-- `CHAT_MODEL` env var should be added to Vercel env vars (optional; defaults to `llama-3.3-70b-versatile`)
+- `CHAT_MODEL` env var should be added to Vercel env vars (optional; defaults to `openai/gpt-oss-120b`)
 
 ### Phase 2 F4 — AI Chat Frontend (2026-06-18 · branch `feature/next-sprint-v1`)
 
@@ -557,7 +557,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=…       # RLS-guarded (deny-by-default)
 SUPABASE_SERVICE_ROLE_KEY=…           # SERVER-ONLY — bypasses RLS
 AI_PROVIDER=mock                      # mock | groq | openai | anthropic | gemini
 GROQ_API_KEY=…                        # SERVER-ONLY
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=openai/gpt-oss-120b
 JUDGE0_API_KEY=…                      # SERVER-ONLY — RapidAPI key for Judge0 CE (F3)
 JUDGE0_API_HOST=judge0-ce.p.rapidapi.com  # default; override for self-hosted
 NEXT_PUBLIC_APP_URL=http://localhost:3000

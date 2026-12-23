@@ -193,7 +193,7 @@ export const groqProvider: AnalysisProvider = {
 
     try {
       const content = await groqComplete(messages, {
-        maxTokens: 800,
+        maxTokens: 2048,
         responseFormat: { type: "json_object" },
       });
 
