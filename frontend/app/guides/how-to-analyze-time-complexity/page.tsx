@@ -225,6 +225,13 @@ export default function HowToAnalyzeTimeComplexityGuide() {
           .
         </p>
         <p>
+          To check an answer against your own code, paste it into the{" "}
+          <Link href="/big-o-calculator" className="text-primary hover:underline">
+            Big-O Calculator
+          </Link>
+          .
+        </p>
+        <p>
           <Link href="/complexity-cheatsheet" className="text-primary hover:underline">
             ← Back to the Big-O Cheat Sheet
           </Link>

@@ -5,6 +5,7 @@ const BASE_URL = "https://www.complexitylab.top";
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
     { path: "/", changeFrequency: "weekly", priority: 1 },
+    { path: "/big-o-calculator", changeFrequency: "monthly", priority: 0.9 },
     { path: "/about", changeFrequency: "monthly", priority: 0.7 },
     { path: "/complexity-cheatsheet", changeFrequency: "monthly", priority: 0.8 },
     { path: "/guides/how-to-analyze-time-complexity", changeFrequency: "monthly", priority: 0.8 },

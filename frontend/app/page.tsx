@@ -268,6 +268,9 @@ export default function Home() {
           <Logo />
           <p>Master Big-O with visual code tracing.</p>
           <nav aria-label="Legal links" className="flex flex-wrap gap-x-4 gap-y-2">
+            <Link href="/big-o-calculator" className="hover:text-foreground">
+              Big-O Calculator
+            </Link>
             <Link href="/complexity-cheatsheet" className="hover:text-foreground">
               Cheat Sheet
             </Link>
