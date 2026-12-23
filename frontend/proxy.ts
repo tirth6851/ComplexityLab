@@ -1,4 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
 /**
  * Route protection (Next.js 16 "proxy" convention — replaces middleware.ts).
@@ -25,7 +26,21 @@ export const PROTECTED_ROUTES = [
 
 const isProtectedRoute = createRouteMatcher([...PROTECTED_ROUTES]);
 
-export default clerkMiddleware(async (auth, req) => {
+/**
+ * Only these need Clerk on the server: signed-in pages, the two auth pages
+ * (which call `auth()`), and the API. Running it on public pages made Clerk
+ * redirect cookieless visitors, search crawlers included, to its handshake
+ * host before they saw any content.
+ */
+const needsClerk = createRouteMatcher([
+  ...PROTECTED_ROUTES,
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/sso-callback(.*)",
+  "/(api|trpc)(.*)",
+]);
+
+const withClerk = clerkMiddleware(async (auth, req) => {
   if (isProtectedRoute(req)) {
     // Send signed-out visitors to the branded in-app sign-in page rather
     // than Clerk's hosted accounts.dev page.
@@ -34,6 +49,10 @@ export default clerkMiddleware(async (auth, req) => {
     });
   }
 });
+
+export default function proxy(req: NextRequest, event: NextFetchEvent) {
+  return needsClerk(req) ? withClerk(req, event) : NextResponse.next();
+}
 
 export const config = {
   matcher: [
