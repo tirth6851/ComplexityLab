@@ -14,8 +14,8 @@ export interface ExecutionRecord {
  * Counts how many executions the signed-in user has run today (UTC).
  * Used for the per-day quota gate in /api/execute.
  *
- * Returns { ok: false } on any DB error — the route degrades gracefully
- * (allows the execution rather than blocking on a transient DB issue).
+ * Returns { ok: false } on any DB error — the route then refuses the run, since
+ * a paid execution must never go ahead without a verified quota.
  */
 export async function countExecutionsToday(): Promise<DbResult<number>> {
   const profile = await getOrCreateProfile();
@@ -35,7 +35,10 @@ export async function countExecutionsToday(): Promise<DbResult<number>> {
       .gte("created_at", startOfDayUtc.toISOString());
 
     if (res.error) throw res.error;
-    return { ok: true, data: res.count ?? 0 };
+    // A missing table answers HEAD with an empty 404, which arrives as "no error,
+    // no count". That is unknown usage, not zero usage.
+    if (res.count === null) throw new Error("code_executions count missing");
+    return { ok: true, data: res.count };
   } catch (e) {
     return dbError(e, "Could not check execution quota.");
   }
@@ -48,8 +51,7 @@ export async function countExecutionsToday(): Promise<DbResult<number>> {
  * No profile_id filter — counts all submissions globally so the route can
  * enforce a billing-period hard cap across all users.
  *
- * Returns { ok: false } on any DB error — the route logs and degrades
- * gracefully when the DB is unavailable or the migration is not yet applied.
+ * Returns { ok: false } on any DB error — the route logs it and refuses the run.
  */
 export async function countAllExecutionsToday(): Promise<DbResult<number>> {
   try {
@@ -64,7 +66,10 @@ export async function countAllExecutionsToday(): Promise<DbResult<number>> {
       .gte("created_at", startOfDayUtc.toISOString());
 
     if (res.error) throw res.error;
-    return { ok: true, data: res.count ?? 0 };
+    // A missing table answers HEAD with an empty 404, which arrives as "no error,
+    // no count". That is unknown usage, not zero usage.
+    if (res.count === null) throw new Error("code_executions count missing");
+    return { ok: true, data: res.count };
   } catch (e) {
     return dbError(e, "Could not check global execution quota.");
   }

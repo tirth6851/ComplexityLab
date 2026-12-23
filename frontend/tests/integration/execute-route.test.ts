@@ -197,17 +197,18 @@ describe("POST /api/execute", () => {
     expect(body.error).toContain("limit reached");
   });
 
-  // ── Graceful degradation ────────────────────────────────────────────────────
+  // ── DB failures ────────────────────────────────────────────────────────────
 
-  it("allows execution when quota DB check fails (graceful degradation)", async () => {
+  it("refuses to run, without calling Judge0, when the quota check fails", async () => {
     mockCountExecutionsToday.mockResolvedValue({
       ok:    false,
       error: "Table code_executions does not exist",
     });
     const res = await POST(makeRequest({ code: "print(1)", language: "python" }));
-    expect(res.status).toBe(200);
-    const body = await res.json() as { result: { status: string } };
-    expect(body.result.status).toBe("accepted");
+    expect(res.status).toBe(503);
+    const body = await res.json() as { error: string };
+    expect(body.error).toMatch(/can't check usage limits/i);
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("returns 200 with the result even when recordExecution fails", async () => {
@@ -393,17 +394,17 @@ describe("POST /api/execute", () => {
     expect(res.status).toBe(503);
   });
 
-  it("allows execution when global cap DB check fails (graceful degradation)", async () => {
+  it("refuses to run, without calling Judge0, when the global cap check fails", async () => {
     process.env.JUDGE0_GLOBAL_DAILY_CAP = "900";
     mockCountAllExecutionsToday.mockResolvedValue({
       ok:    false,
       error: "relation code_executions does not exist",
     });
     const res = await POST(makeRequest({ code: "print(1)", language: "python" }));
-    // Fail-open: DB unavailable means we cannot confirm cap was reached — allow
-    expect(res.status).toBe(200);
-    const body = await res.json() as { result: { status: string } };
-    expect(body.result.status).toBe("accepted");
+    expect(res.status).toBe(503);
+    const body = await res.json() as { error: string };
+    expect(body.error).toMatch(/can't check usage limits/i);
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("ignores global cap when JUDGE0_GLOBAL_DAILY_CAP is 0 (disabled)", async () => {
