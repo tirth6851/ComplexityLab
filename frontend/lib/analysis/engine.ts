@@ -331,12 +331,14 @@ function buildMetrics(
  */
 export function analyzeCode(input: AnalyzeCodeInput): CodeAnalysis {
   const language = input.language.toLowerCase();
-  // Blank lines carry no signal, and long runs of them make the function-name
-  // patterns backtrack cubically (a few KB of newlines would hang the request).
+  // Long runs of blank lines or spaces carry no signal and make several patterns
+  // below backtrack cubically (a few KB would hang the request), so drop blank
+  // lines and collapse spaces. Indentation matters only to the Python loop scan.
   const lines = stripNoise(input.code, language)
     .split("\n")
     .filter((l) => l.trim().length > 0);
-  const code = lines.join("\n");
+  const source = lines.join("\n");
+  const code = source.replace(/[^\S\n]+/g, " ");
   const meaningfulLines = lines.length;
 
   if (meaningfulLines === 0) {
@@ -353,7 +355,7 @@ export function analyzeCode(input: AnalyzeCodeInput): CodeAnalysis {
 
   /* ---- gather signals ---- */
   const scan =
-    language === "python" ? scanIndentLoops(code) : scanBraceLoops(code);
+    language === "python" ? scanIndentLoops(source) : scanBraceLoops(code);
   const loopDepth = Math.max(
     scan.maxDepth,
     functionalIterationDepth(code, scan),
