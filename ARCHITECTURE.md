@@ -147,7 +147,7 @@ amortized costs ignored. The full result (incl. metrics) is persisted as
 - `index.ts` — registry; selection via `AI_PROVIDER` env (default `mock`).
 - `providers/mock.ts` — wraps the heuristic engine.
 - `providers/groq.ts` — **live**: OpenAI-compatible chat completions
-  (`GROQ_MODEL`, default `llama-3.3-70b-versatile`), temperature 0,
+  (`GROQ_MODEL`, default `openai/gpt-oss-120b`), temperature 0,
   `response_format: json_object`, 20s timeout. The completion is validated
   (notation shape, confidence clamped, notes capped) before use. On ANY
   failure — missing key, HTTP error, timeout, unparseable JSON — it falls

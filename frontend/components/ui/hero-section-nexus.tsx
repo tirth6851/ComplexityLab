@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   AnimatePresence,
   motion,
+  MotionConfig,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -20,7 +21,6 @@ import {
   X,
 } from "lucide-react";
 import {
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -51,9 +51,14 @@ interface Dot {
   x: number;
   y: number;
   opacity: number;
-  radius: number;
-  pulse: number;
 }
+
+/** All in CSS pixels. */
+const DOT_SPACING = 28;
+const DOT_RADIUS = 1.1;
+const GLOW_RADIUS = 150;
+/** Room for the largest dot plus its shadow around the glow. */
+const GLOW_MARGIN = 40;
 
 function RotatingText({
   words,
@@ -119,107 +124,111 @@ function RotatingText({
   );
 }
 
+/**
+ * Dot field that brightens around the pointer. Painted once, then only the patch
+ * around the pointer is redrawn, and only when it moves: an idle page costs no
+ * animation frames.
+ */
 function InteractiveDots() {
   const reduceMotion = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const dotsRef = useRef<Dot[]>([]);
-  const mouseRef = useRef<{ x: number | null; y: number | null }>({
-    x: null,
-    y: null,
-  });
-
-  const createDots = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const scale = window.devicePixelRatio || 1;
-    canvas.width = Math.max(1, Math.floor(rect.width * scale));
-    canvas.height = Math.max(1, Math.floor(rect.height * scale));
-    const spacing = 28 * scale;
-    const dots: Dot[] = [];
-
-    for (let x = spacing / 2; x < canvas.width; x += spacing) {
-      for (let y = spacing / 2; y < canvas.height; y += spacing) {
-        dots.push({
-          x,
-          y,
-          opacity: 0.22 + Math.random() * 0.2,
-          radius: 1.1 * scale,
-          pulse: Math.random() * Math.PI * 2,
-        });
-      }
-    }
-
-    dotsRef.current = dots;
-  }, []);
 
   useEffect(() => {
-    createDots();
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
 
-    let frame = 0;
+    let dots: Dot[] = [];
+    let width = 0;
+    let height = 0;
+    let scale = 1;
     let raf = 0;
-    const scale = window.devicePixelRatio || 1;
+    let pointer: { x: number; y: number } | null = null;
+    let lit: { x: number; y: number } | null = null;
+
+    const paint = (x: number, y: number, w: number, h: number) => {
+      context.save();
+      context.beginPath();
+      context.rect(x, y, w, h);
+      context.clip();
+      context.clearRect(x, y, w, h);
+      for (const dot of dots) {
+        if (
+          dot.x < x - GLOW_MARGIN ||
+          dot.x > x + w + GLOW_MARGIN ||
+          dot.y < y - GLOW_MARGIN ||
+          dot.y > y + h + GLOW_MARGIN
+        ) {
+          continue;
+        }
+        const boost = pointer
+          ? Math.max(0, 1 - Math.hypot(dot.x - pointer.x, dot.y - pointer.y) / GLOW_RADIUS)
+          : 0;
+        context.beginPath();
+        context.fillStyle = `rgba(0, 229, 153, ${Math.min(0.92, dot.opacity + boost * 0.55)})`;
+        context.shadowColor = "rgba(0, 229, 153, 0.42)";
+        // Shadows ignore the canvas transform, so scale them by hand.
+        context.shadowBlur = boost > 0 ? 16 * scale : 0;
+        context.arc(dot.x, dot.y, DOT_RADIUS + boost * 2.4, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.restore();
+    };
+
+    const paintGlow = () => {
+      raf = 0;
+      const reach = GLOW_RADIUS + GLOW_MARGIN;
+      const areas = [lit, pointer].filter((p) => p !== null);
+      lit = pointer;
+      for (const { x, y } of areas) paint(x - reach, y - reach, reach * 2, reach * 2);
+    };
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(paintGlow);
+    };
+
+    const layout = () => {
+      const rect = canvas.getBoundingClientRect();
+      scale = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * scale));
+      canvas.height = Math.max(1, Math.floor(height * scale));
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      dots = [];
+      for (let x = DOT_SPACING / 2; x < width; x += DOT_SPACING) {
+        for (let y = DOT_SPACING / 2; y < height; y += DOT_SPACING) {
+          dots.push({ x, y, opacity: 0.22 + Math.random() * 0.2 });
+        }
+      }
+      pointer = lit = null;
+      paint(0, 0, width, height);
+    };
 
     const onMove = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
-      mouseRef.current = {
-        x: (event.clientX - rect.left) * scale,
-        y: (event.clientY - rect.top) * scale,
-      };
+      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      schedule();
     };
-
     const onLeave = () => {
-      mouseRef.current = { x: null, y: null };
+      pointer = null;
+      schedule();
     };
 
-    const draw = () => {
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      frame += 0.018;
-      const mouse = mouseRef.current;
-
-      for (const dot of dotsRef.current) {
-        let boost = 0;
-        if (mouse.x !== null && mouse.y !== null) {
-          const dx = dot.x - mouse.x;
-          const dy = dot.y - mouse.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          boost = Math.max(0, 1 - distance / (150 * scale));
-        }
-        const alpha = Math.min(0.92, dot.opacity + boost * 0.55);
-        const radius = dot.radius + boost * 2.4 * scale + Math.sin(frame + dot.pulse) * 0.18;
-        context.beginPath();
-        context.fillStyle = `rgba(0, 229, 153, ${alpha})`;
-        context.shadowColor = "rgba(0, 229, 153, 0.42)";
-        context.shadowBlur = boost > 0 ? 16 * scale : 0;
-        context.arc(dot.x, dot.y, Math.max(0.8, radius), 0, Math.PI * 2);
-        context.fill();
-      }
-
-      if (!reduceMotion) raf = window.requestAnimationFrame(draw);
-    };
-
-    // Reduced motion: paint the field once instead of running the animation loop.
-    const onResize = () => {
-      createDots();
-      if (reduceMotion) draw();
-    };
-
-    window.addEventListener("resize", onResize);
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerleave", onLeave);
-    draw();
+    layout();
+    window.addEventListener("resize", layout);
+    // Reduced motion keeps the still field without the pointer glow.
+    if (!reduceMotion) {
+      canvas.addEventListener("pointermove", onMove);
+      canvas.addEventListener("pointerleave", onLeave);
+    }
 
     return () => {
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", layout);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
       window.cancelAnimationFrame(raf);
     };
-  }, [createDots, reduceMotion]);
+  }, [reduceMotion]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />;
 }
@@ -235,8 +244,8 @@ function MiniCodeTrace() {
   return (
     <motion.div
       className="mx-auto mt-10 w-full max-w-4xl overflow-hidden rounded-ds-xl border border-line bg-card/80 shadow-ds-xl backdrop-blur"
-      initial={{ opacity: 0, y: 28 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ y: 28 }}
+      animate={{ y: 0 }}
       transition={{ delay: 0.55, duration: 0.7, ease: "easeOut" }}
     >
       <div className="flex items-center justify-between border-b border-line bg-surface-panel/75 px-4 py-3">
@@ -341,7 +350,10 @@ export function HeroSectionNexus() {
     setScrolled(latest > 10);
   });
 
+  // Entrance animations only slide. Fading in from opacity 0 hid the server-
+  // rendered headline and buttons until the JavaScript had loaded.
   return (
+    <MotionConfig reducedMotion="user">
     <section className="relative min-h-screen overflow-hidden bg-background text-foreground">
       <InteractiveDots />
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -424,8 +436,8 @@ export function HeroSectionNexus() {
       <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 pb-16 pt-28 text-center sm:px-6 lg:px-8">
         <motion.div
           className="mb-6 inline-flex items-center gap-2 rounded-pill border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 16 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.5 }}
         >
           <Sparkles className="h-3.5 w-3.5" aria-hidden />
@@ -434,8 +446,8 @@ export function HeroSectionNexus() {
 
         <motion.h1
           className="max-w-5xl text-balance font-display text-4xl font-bold leading-[1.02] tracking-normal text-foreground sm:text-6xl lg:text-[76px]"
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 22 }}
+          animate={{ y: 0 }}
           transition={{ delay: 0.12, duration: 0.65, ease: "easeOut" }}
         >
           Master Big-O with
@@ -448,8 +460,8 @@ export function HeroSectionNexus() {
 
         <motion.p
           className="mx-auto mt-6 max-w-3xl text-pretty text-base leading-7 text-ink-secondary sm:text-lg"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 18 }}
+          animate={{ y: 0 }}
           transition={{ delay: 0.25, duration: 0.6, ease: "easeOut" }}
         >
           Analyze code, understand time and space complexity, visualize execution
@@ -458,8 +470,8 @@ export function HeroSectionNexus() {
 
         <motion.div
           className="mt-8 flex flex-wrap items-center justify-center gap-3"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 18 }}
+          animate={{ y: 0 }}
           transition={{ delay: 0.36, duration: 0.55, ease: "easeOut" }}
         >
           <Link
@@ -479,9 +491,6 @@ export function HeroSectionNexus() {
 
         <motion.div
           className="mt-9 flex flex-wrap items-center justify-center gap-3 text-xs text-ink-secondary"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.48, duration: 0.5 }}
         >
           {[
             [ScanLine, "Analyzer"],
@@ -504,5 +513,6 @@ export function HeroSectionNexus() {
 
       <NavIcon className="pointer-events-none absolute bottom-10 right-8 hidden h-24 w-24 text-primary/10 lg:block" />
     </section>
+    </MotionConfig>
   );
 }

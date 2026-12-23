@@ -24,6 +24,16 @@ import type { ExecutionResult } from "@/lib/execute/types";
  */
 export const maxDuration = 15;
 
+function usageUnverifiable() {
+  return NextResponse.json(
+    {
+      error:
+        "Code execution is paused because we can't check usage limits right now. Please try again later.",
+    },
+    { status: 503 },
+  );
+}
+
 /**
  * POST /api/execute - proxy user code to Judge0 CE and return the result.
  *
@@ -31,9 +41,9 @@ export const maxDuration = 15;
  *   1. auth()                          -> 401 if signed out
  *   2. config guard                    -> 503 if JUDGE0_API_KEY is not set
  *   3. emergency disable               -> 503 if JUDGE0_ENABLED=false
- *   4. global cap (DB)                 -> 503 if cross-user daily cap reached
+ *   4. global cap (DB)                 -> 503 if cross-user daily cap reached or unverifiable
  *   5. rateLimit (in-memory)           -> 429 if burst guard is exceeded
- *   6. countExecutionsToday (DB)       -> 429 if per-user daily quota reached
+ *   6. countExecutionsToday (DB)       -> 429 if per-user daily quota reached, 503 if unverifiable
  *   7. validate body                   -> 400/413 on bad input
  *   8. callJudge0 (12 s timeout)       -> 200 { result } on success or service error
  *   9. recordExecution (DB)            -> best-effort metadata insert
@@ -75,10 +85,12 @@ export async function POST(request: Request) {
     } else if (globalCap > 0) {
       const globalCount = await countAllExecutionsToday();
       if (!globalCount.ok) {
+        // Fail closed: runs cost money, so an unverifiable cap counts as reached.
         logEvent("execute.global_cap_check_failed", {
           userId,
           error: globalCount.error,
         });
+        return usageUnverifiable();
       } else if (globalCount.data >= globalCap) {
         logEvent("execute.global_cap_reached", {
           userId,
@@ -104,10 +116,11 @@ export async function POST(request: Request) {
     );
   }
 
-  // Daily quota guard (DB-backed). Degrade gracefully on quota-check failure.
+  // Daily quota guard (DB-backed). Fails closed when the quota cannot be checked.
   const quotaResult = await countExecutionsToday();
   if (!quotaResult.ok) {
     logEvent("execute.quota_check_failed", { userId, error: quotaResult.error });
+    return usageUnverifiable();
   } else if (quotaResult.data >= EXECUTE_DAILY_QUOTA) {
     logEvent("execute.daily_quota_reached", { userId, count: quotaResult.data });
     return NextResponse.json(

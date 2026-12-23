@@ -1,7 +1,7 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, Bookmark, History, ScanLine, TriangleAlert } from "lucide-react";
+import { ArrowRight, Bookmark, History, ScanLine } from "lucide-react";
 import {
   WelcomeCard,
   WelcomeCardSkeleton,
@@ -15,6 +15,7 @@ import { StreakCard } from "@/components/progress/streak-card";
 import { AchievementGrid } from "@/components/progress/achievement-grid";
 import { ActivityChart } from "@/components/progress/activity-chart";
 import { buttonClassName } from "@/components/ui/button";
+import { DataUnavailableNotice } from "@/components/ui/data-unavailable-notice";
 import { listAnalyses } from "@/lib/db/analyses";
 import { listSnippets } from "@/lib/db/snippets";
 import {
@@ -89,9 +90,9 @@ export default async function DashboardPage() {
         </div>
         <div className="grid border-t border-line-subtle bg-surface-panel/40 sm:grid-cols-3">
           {[
-            { icon: History, label: "Saved analyses", value: analyses.length },
-            { icon: Bookmark, label: "Saved snippets", value: snippets.length },
-            { icon: ScanLine, label: "Total XP", value: totalXp },
+            { icon: History, label: "Saved analyses", value: dbError ? "--" : analyses.length },
+            { icon: Bookmark, label: "Saved snippets", value: dbError ? "--" : snippets.length },
+            { icon: ScanLine, label: "Total XP", value: progress ? totalXp : "--" },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -117,15 +118,10 @@ export default async function DashboardPage() {
       </section>
 
       {dbError && (
-        <div className="flex items-start gap-2.5 rounded-ds-md border border-line bg-[var(--warn-bg)] px-4 py-3 text-sm text-ink-secondary">
-          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />
-          <span>
-            <span className="font-medium text-ink-primary">
-              Your data is temporarily unavailable.
-            </span>{" "}
-            Showing empty placeholders for now - please refresh in a moment.
-          </span>
-        </div>
+        <DataUnavailableNotice title="Your saved data is unavailable right now.">
+          The numbers below are placeholders and new work can&apos;t be saved. The
+          analyzer still works.
+        </DataUnavailableNotice>
       )}
 
       <div className="grid gap-8 lg:grid-cols-3">
