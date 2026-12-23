@@ -151,6 +151,12 @@ export default function BigOVsThetaVsOmegaGuide() {
       <ContentSection heading="Related pages">
         <ul className="list-disc space-y-1 pl-5">
           <li>
+            <Link href="/big-o-calculator" className="text-primary hover:underline">
+              Big-O Calculator
+            </Link>{" "}
+            — paste your own code and get its time and space complexity.
+          </li>
+          <li>
             <Link href="/guides/how-to-analyze-time-complexity" className="text-primary hover:underline">
               How to Analyze Time Complexity of Any Algorithm
             </Link>{" "}

@@ -151,6 +151,31 @@ async function rateLimitRedis(
   return { ok: true, remaining: Math.max(0, limit - count - 1), retryAfterMs: 0 };
 }
 
+export type DailyQuotaResult = "ok" | "exhausted" | "unavailable";
+
+/**
+ * Take one unit from a daily quota held in the shared store. Unlike
+ * rateLimit() this never falls back to memory: a per-instance counter cannot
+ * cap spend, so without a working store the answer is "unavailable".
+ * INCR is atomic, so concurrent requests cannot exceed the limit.
+ */
+export async function takeSharedDaily(
+  key: string,
+  limit: number,
+  now: number = Date.now(),
+): Promise<DailyQuotaResult> {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return "unavailable";
+
+  const dayKey = `${key}:${new Date(now).toISOString().slice(0, 10)}`;
+  const reply = await upstashPipeline([
+    ["INCR", dayKey],
+    ["EXPIRE", dayKey, 172_800],
+  ]);
+  const count = Number(reply?.[0]?.result);
+  if (!Number.isFinite(count) || count < 1) return "unavailable";
+  return count <= limit ? "ok" : "exhausted";
+}
+
 export async function rateLimit(
   key: string,
   options: RateLimitOptions,

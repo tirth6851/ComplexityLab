@@ -331,10 +331,13 @@ function buildMetrics(
  */
 export function analyzeCode(input: AnalyzeCodeInput): CodeAnalysis {
   const language = input.language.toLowerCase();
-  const code = stripNoise(input.code, language);
-  const meaningfulLines = code
+  // Blank lines carry no signal, and long runs of them make the function-name
+  // patterns backtrack cubically (a few KB of newlines would hang the request).
+  const lines = stripNoise(input.code, language)
     .split("\n")
-    .filter((l) => l.trim().length > 0).length;
+    .filter((l) => l.trim().length > 0);
+  const code = lines.join("\n");
+  const meaningfulLines = lines.length;
 
   if (meaningfulLines === 0) {
     return {

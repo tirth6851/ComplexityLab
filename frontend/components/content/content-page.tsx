@@ -51,6 +51,9 @@ export function ContentPage({
             aria-label="Site links"
             className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground"
           >
+            <Link href="/big-o-calculator" className="whitespace-nowrap hover:text-foreground">
+              Calculator
+            </Link>
             <Link href="/complexity-cheatsheet" className="whitespace-nowrap hover:text-foreground">
               Cheat Sheet
             </Link>

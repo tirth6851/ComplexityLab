@@ -13,6 +13,22 @@ export const MAX_EXEC_CODE_LENGTH = 20_000;
 /** Hard cap on stdin submitted to the online compiler (chars). */
 export const MAX_EXEC_STDIN_LENGTH = 4_000;
 
+/** Cap on code from signed-out visitors (public calculator). */
+export const PUBLIC_MAX_CODE_LENGTH = 10_000;
+
+/** Per-IP burst budget for the public calculator. */
+export const PUBLIC_RATE_LIMIT = { limit: 10, windowMs: 60_000 } as const;
+
+/** AI calls one IP may use per UTC day on the public calculator. */
+export const PUBLIC_AI_IP_DAILY_CAP = 5;
+
+/**
+ * AI calls all signed-out visitors may use per UTC day. Override with
+ * PUBLIC_AI_DAILY_CAP (0 turns AI off for them). Kept low because signed-in
+ * analysis and chat draw on the same Groq quota.
+ */
+export const PUBLIC_AI_DAILY_CAP_DEFAULT = 50;
+
 /** DB column cap for derived titles. */
 export const TITLE_MAX_LENGTH = 200;
 

@@ -79,4 +79,11 @@ export const SITE_SEARCH_INDEX: SiteSearchEntry[] = [
       "How quicksort's partition step works, why it's O(n log n) on average but O(n²) in the worst case, how pivot choice affects that risk, and a worked example.",
     href: "/algorithms/quicksort",
   },
+  // Kept last: on a tied score the written guides rank above the tool.
+  {
+    title: "Big-O Calculator: Time and Space Complexity of Your Code",
+    description:
+      "Paste code and get its time and space complexity with a short explanation. Free, no sign-up.",
+    href: "/big-o-calculator",
+  },
 ];
