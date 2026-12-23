@@ -27,7 +27,7 @@ export const PUBLIC_AI_IP_DAILY_CAP = 5;
  * PUBLIC_AI_DAILY_CAP (0 turns AI off for them). Kept low because signed-in
  * analysis and chat draw on the same Groq quota.
  */
-export const PUBLIC_AI_DAILY_CAP_DEFAULT = 50;
+export const PUBLIC_AI_DAILY_CAP_DEFAULT = 20;
 
 /** DB column cap for derived titles. */
 export const TITLE_MAX_LENGTH = 200;
