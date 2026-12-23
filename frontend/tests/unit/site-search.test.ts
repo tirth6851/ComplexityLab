@@ -11,6 +11,7 @@ describe("SITE_SEARCH_INDEX", () => {
         "/",
         "/about",
         "/algorithms/binary-search",
+        "/big-o-calculator",
         "/algorithms/merge-sort",
         "/algorithms/quicksort",
         "/changelog",

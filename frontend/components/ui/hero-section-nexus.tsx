@@ -489,6 +489,12 @@ export function HeroSectionNexus() {
           </Link>
         </motion.div>
 
+        <p className="mt-4 text-sm text-ink-secondary">
+          <Link href="/big-o-calculator" className="underline underline-offset-4 hover:text-foreground">
+            Try the Big-O calculator without signing up
+          </Link>
+        </p>
+
         <motion.div
           className="mt-9 flex flex-wrap items-center justify-center gap-3 text-xs text-ink-secondary"
         >

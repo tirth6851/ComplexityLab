@@ -125,3 +125,13 @@ describe("findFunctionNames", () => {
     );
   });
 });
+
+describe("analyzeCode with many blank lines", () => {
+  it("stays fast on input that used to backtrack cubically", () => {
+    for (const code of ["x" + "\n".repeat(10_000), "x\n" + "// c\n".repeat(2_000)]) {
+      const startedAt = performance.now();
+      analyzeCode({ code, language: "java" });
+      expect(performance.now() - startedAt).toBeLessThan(2_000);
+    }
+  });
+});

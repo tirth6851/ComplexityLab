@@ -26,7 +26,7 @@ describe("route protection (proxy.ts matcher)", () => {
   });
 
   it("leaves public surfaces open", () => {
-    for (const path of ["/", "/sign-in", "/sign-up", "/sso-callback"]) {
+    for (const path of ["/", "/big-o-calculator", "/api/analyze/public", "/sign-in", "/sign-up", "/sso-callback"]) {
       expect(isProtected(req(path)), `${path} should be public`).toBe(false);
     }
   });
