@@ -46,3 +46,23 @@ describe("HeroSectionNexus rotating headline word", () => {
     expect(heading).toHaveTextContent("Algorithms");
   }, 10_000);
 });
+
+describe("HeroSectionNexus first paint and idle cost", () => {
+  it("server-renders the headline and call to action visible", async () => {
+    const { renderToString } = await import("react-dom/server");
+    const root = document.createElement("div");
+    root.innerHTML = renderToString(<HeroSectionNexus />);
+    const targets = [
+      root.querySelector("h1")!,
+      ...Array.from(root.querySelectorAll('a[href="/analyzer"], a[href="/dashboard"]')),
+    ];
+    for (const target of targets) {
+      for (let el: Element | null = target; el; el = el.parentElement) {
+        expect((el as HTMLElement).style.opacity).not.toBe("0");
+      }
+    }
+    for (const el of Array.from(root.querySelectorAll<HTMLElement>("h1 *"))) {
+      expect(el.style.opacity).not.toBe("0");
+    }
+  });
+});

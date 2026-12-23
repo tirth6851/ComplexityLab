@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import type { Profile } from "@/types";
 import { dbError, getAdminClient, isDbConfigured, type DbResult } from "./admin";
@@ -23,8 +24,13 @@ import { mapProfile, type ProfileRow } from "./mappers";
  * requests (e.g. two tabs opening simultaneously) could both try to INSERT the
  * profile. The insert that loses gets a unique-constraint error; we catch it,
  * re-read the winner's row, and return that instead of propagating the error.
+ *
+ * Memoized per render pass: a page like the dashboard runs several scoped
+ * queries in parallel and they share one profile lookup.
  */
-export async function getOrCreateProfile(): Promise<DbResult<Profile>> {
+export const getOrCreateProfile = cache(async function getOrCreateProfile(): Promise<
+  DbResult<Profile>
+> {
   const { userId } = await auth();
   if (!userId) return { ok: false, error: "Not signed in." };
   if (!isDbConfigured()) return { ok: false, error: "Database not configured." };
@@ -62,9 +68,9 @@ export async function getOrCreateProfile(): Promise<DbResult<Profile>> {
     }
     return { ok: true, data: mapProfile(inserted.data) };
   } catch (e) {
-    return dbError(e, "Could not load your profile.");
+    return dbError(e, "Saving and history are temporarily unavailable.");
   }
-}
+});
 
 /**
  * Danger zone: delete the user's profile row. `on delete cascade` wipes all

@@ -18,6 +18,8 @@ export interface SaveActionsProps {
   analysis: CodeAnalysis;
   code: string;
   language: LanguageId;
+  /** Set when the database is down and nothing can be saved. */
+  disabled?: boolean;
 }
 
 /**
@@ -26,7 +28,12 @@ export interface SaveActionsProps {
  * requires a confirmed title before saving. Remounted per result (key) so
  * the saved state resets when a new analysis lands.
  */
-export function SaveActions({ analysis, code, language }: SaveActionsProps) {
+export function SaveActions({
+  analysis,
+  code,
+  language,
+  disabled = false,
+}: SaveActionsProps) {
   const { toast } = useToastSafe();
   const [analysisDialogOpen, setAnalysisDialogOpen] = React.useState(false);
   const [snippetDialogOpen, setSnippetDialogOpen] = React.useState(false);
@@ -71,7 +78,7 @@ export function SaveActions({ analysis, code, language }: SaveActionsProps) {
             variant="outline"
             size="sm"
             onClick={() => setAnalysisDialogOpen(true)}
-            disabled={!!analysisSavedId}
+            disabled={disabled || !!analysisSavedId}
           >
             {analysisSavedId ? (
               <Check className="h-3.5 w-3.5 text-primary" aria-hidden />
@@ -93,7 +100,7 @@ export function SaveActions({ analysis, code, language }: SaveActionsProps) {
             variant="outline"
             size="sm"
             onClick={() => setSnippetDialogOpen(true)}
-            disabled={snippetSaved}
+            disabled={disabled || snippetSaved}
           >
             {snippetSaved ? (
               <Check className="h-3.5 w-3.5 text-primary" aria-hidden />
@@ -112,6 +119,9 @@ export function SaveActions({ analysis, code, language }: SaveActionsProps) {
             </Link>
           )}
         </div>
+        {disabled && (
+          <p className="text-xs text-ink-secondary">Saving is unavailable right now.</p>
+        )}
       </div>
 
       <SaveDialog

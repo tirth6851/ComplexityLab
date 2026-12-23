@@ -8,11 +8,22 @@
 export const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 /** Default model for analysis; overridden by the GROQ_MODEL env var. */
-export const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
 
 /** Default model for chat; overridden by the CHAT_MODEL env var.
  *  Separate from GROQ_MODEL so analysis and chat can be tuned independently. */
-export const DEFAULT_CHAT_MODEL = "llama-3.3-70b-versatile";
+export const DEFAULT_CHAT_MODEL = "openai/gpt-oss-120b";
+
+/**
+ * GPT-OSS models think before answering and that thinking uses up the completion
+ * limit, so keep it short and leave it out of the response. Other models reject
+ * these parameters, and GROQ_MODEL / CHAT_MODEL may still select one.
+ */
+function reasoningParams(model: string) {
+  return model.startsWith("openai/gpt-oss-")
+    ? { reasoning_effort: "low", include_reasoning: false }
+    : {};
+}
 
 export interface GroqMessage {
   role: "system" | "user" | "assistant";
@@ -22,6 +33,7 @@ export interface GroqMessage {
 export interface GroqCompleteOptions {
   model?: string;
   temperature?: number;
+  /** Completion limit, including any reasoning tokens. */
   maxTokens?: number;
   timeoutMs?: number;
   responseFormat?: { type: "json_object" | "text" };
@@ -32,6 +44,7 @@ export interface GroqCompleteOptions {
 export interface GroqStreamOptions {
   model?: string;
   temperature?: number;
+  /** Completion limit, including any reasoning tokens. */
   maxTokens?: number;
   timeoutMs?: number;
   signal?: AbortSignal;
@@ -58,7 +71,7 @@ export async function groqComplete(
   const {
     model = process.env.GROQ_MODEL ?? DEFAULT_GROQ_MODEL,
     temperature = 0,
-    maxTokens = 800,
+    maxTokens = 2048,
     timeoutMs = 20_000,
     responseFormat,
     signal: externalSignal,
@@ -81,7 +94,8 @@ export async function groqComplete(
       body: JSON.stringify({
         model,
         temperature,
-        max_tokens: maxTokens,
+        max_completion_tokens: maxTokens,
+        ...reasoningParams(model),
         ...(responseFormat ? { response_format: responseFormat } : {}),
         messages,
       }),
@@ -122,7 +136,7 @@ export async function* groqStream(
   const {
     model = process.env.CHAT_MODEL ?? DEFAULT_CHAT_MODEL,
     temperature = 0.7,
-    maxTokens = 1024,
+    maxTokens = 2048,
     timeoutMs = 30_000,
     signal: externalSignal,
     onUsage,
@@ -145,7 +159,8 @@ export async function* groqStream(
       body: JSON.stringify({
         model,
         temperature,
-        max_tokens: maxTokens,
+        max_completion_tokens: maxTokens,
+        ...reasoningParams(model),
         stream: true,
         stream_options: { include_usage: true },
         messages,

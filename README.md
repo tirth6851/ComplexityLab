@@ -56,7 +56,7 @@ Captured from a real build of the app (the public marketing pages; the analyzer,
 - **Framework:** Next.js 16 (App Router) + TypeScript + Tailwind CSS
 - **Auth:** Clerk (Google-only sign-in)
 - **Database:** Supabase (Postgres with Row Level Security)
-- **AI inference:** Groq (`llama-3.3-70b-versatile`) + deterministic heuristic fallback
+- **AI inference:** Groq (`openai/gpt-oss-120b`) + deterministic heuristic fallback
 - **Code execution:** Judge0 CE via RapidAPI
 - **Deployment:** Vercel (auto-deploy from `main`, so pushing main deploys production)
 
