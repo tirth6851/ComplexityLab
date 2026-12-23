@@ -155,7 +155,7 @@ applied, the app intentionally degrades to error/empty states.
   with `<` (placeholder guard), else `mock`. Unknown id → throw; scaffolded-
   but-unimplemented id → throw.
 - **Groq provider** (`lib/ai/providers/groq.ts`): OpenAI-compatible chat
-  completions, model `GROQ_MODEL` (default `llama-3.3-70b-versatile`),
+  completions, model `GROQ_MODEL` (default `openai/gpt-oss-120b`),
   temperature 0, `response_format: json_object`, **20s timeout**. Responses
   are validated (notation must match `^O\(.{1,24}\)$`, confidence clamped,
   notes capped) before use.
