@@ -115,6 +115,8 @@ export function ConsentGate() {
     <div
       ref={dialogRef}
       data-consent-gate
+      // It is in every page's HTML; keep search engines from quoting it.
+      data-nosnippet
       role="dialog"
       aria-modal="true"
       aria-labelledby="consent-title"
