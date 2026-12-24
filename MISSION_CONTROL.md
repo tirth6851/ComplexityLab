@@ -2,11 +2,31 @@
 
 > **Project memory · volatile layer.** Current sprint, tasks, blockers.
 > **Read this first each session.** Update it every working session.
-> Last updated: **2026-08-11**
+> Last updated: **2026-12-24**
 
 ---
 
-## Current sprint: Production-readiness audit — CI, global rate limiting, dependency audit
+## Current sprint: Public pages without Clerk, SEO, performance (2026-12-24)
+
+**Shipped to `main` 2026-12-24** from `perf/public-pages-without-clerk`. **Still untested:** Google sign-in, sign-out and opening the dashboard from a public page after the session token expires.
+**Gate status:** `typecheck ✅ · lint ✅ · build ✅ · test 71 files / 718 tests ✅`
+
+**Now:**
+- `ClerkProvider` moved from `app/layout.tsx` to `components/layout/auth-provider.tsx`, used by the `(app)`, sign-in, sign-up and sso-callback layouts. Public pages no longer load the Clerk handshake.
+- Root `app/loading.tsx` removed: it made static HTML ship content inside a hidden div.
+- Consent dialog is server-rendered; `lib/consent.ts` holds the cookie constants and a pre-paint script.
+- Public-to-app links use `components/ui/app-link.tsx` (full page load), because Clerk can renew an expired session token only on a document request.
+- SEO: `lib/seo.ts`, JSON-LD, `app/opengraph-image.tsx`, `public/llms.txt`, truthful sitemap dates, `/sign-in` and `/sign-up` noindex.
+- Lighthouse mobile, local production build, median of 3 (before → after): home score 79→91, LCP 4.2s→3.3s, blocking time 288→74 ms, page weight 822→394 kB; calculator score 91→92, LCP 3.2s→3.2s, weight 835→410 kB.
+
+**Blockers checked 2026-12-24** (another developer handles Supabase and Clerk):
+- Supabase host `hhnmxyyrihrpyerdmgdw.supabase.co` does not resolve (NXDOMAIN).
+- Live Clerk still uses `pk_test`.
+- Vercel marks `GROQ_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `CLERK_SECRET_KEY` "Needs Attention": rotate and store as Secret.
+
+---
+
+## Previous sprint (2026-08-11): Production-readiness audit — CI, global rate limiting, dependency audit
 
 **Active branch:** `claude/production-readiness-ouphab` (based on `main`).
 **Gate status:** `typecheck ✅ · lint ✅ · build ✅ (39 routes) · test 48 files / 505 tests ✅`

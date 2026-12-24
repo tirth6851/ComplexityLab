@@ -5,7 +5,7 @@
 > For sprint-level focus see `MISSION_CONTROL.md`; for technical architecture
 > see `ARCHITECTURE.md` and `PHASE2_PLAN.md`; for decisions/debt see `SECOND_BRAIN.md`.
 >
-> **Last updated: 2026-08-11 (production-readiness audit)**
+> **Last updated: 2026-12-24 (public pages without Clerk, SEO, performance)**
 >
 > ⚠️ This file had drifted ~7 weeks stale (last substantive update: 2026-06-24) while
 > `main` kept shipping — a full SEO content system (`/about`, `/faq`, `/changelog`,
@@ -27,6 +27,16 @@
 | **Next task** | (1) **[User]** Upgrade Clerk to a production instance — confirmed still on `clerk.accounts.dev` in prod · (2) **[User]** Reconfirm Supabase migrations B1/B6/B7 are applied to `hhnmxyyrihrpyerdmgdw` · (3) **[User]** Reconfirm Judge0/RapidAPI subscription (B8) · (4) **[User]** Set `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` in Vercel to activate cross-instance rate limiting (code ships opt-in; unset = old in-memory behavior) · (5) F5 Community |
 | **DB blocker** | Unconfirmed this session (no Supabase credentials available). Last known: `chat_conversations` missing `context_metadata` column; other migrations possibly unapplied. **Reconfirm in the Supabase SQL editor.** |
 | **Key rotation** | ✅ Done (2026-06-18) — Clerk, Supabase, Groq all rotated |
+
+---
+
+## Shipped (2026-12-24, `perf/public-pages-without-clerk`)
+
+- **Public pages without the Clerk handshake:** `ClerkProvider` lives in `components/layout/auth-provider.tsx` and is used by the `(app)`, sign-in, sign-up and sso-callback layouts; root `app/loading.tsx` removed.
+- **Server-rendered consent dialog** with cookie constants and pre-paint script in `lib/consent.ts`.
+- **`components/ui/app-link.tsx`** for public-to-app links (full page load, so Clerk can renew expired session tokens).
+- **SEO:** `lib/seo.ts`, JSON-LD, `app/opengraph-image.tsx`, `public/llms.txt`, truthful sitemap dates, noindex on sign-in/sign-up.
+- **Lighthouse mobile (median of 3):** home 79→91, LCP 4.2s→3.3s; calculator 91→92. Gates green: 718 tests / 71 files.
 
 ---
 

@@ -37,7 +37,7 @@ ComplexityLab/
    ├─ proxy.ts                             # Clerk middleware (Next 16 proxy convention)
    ├─ vitest.config.ts                     # jsdom, @ alias, server-only stub
    ├─ app/
-   │  ├─ layout.tsx                        # ClerkProvider, fonts, pre-hydration theme script
+   │  ├─ layout.tsx                        # fonts, pre-hydration theme script (ClerkProvider: components/layout/auth-provider.tsx)
    │  ├─ page.tsx                          # public landing
    │  ├─ globals.css / tokens.css          # design tokens (theme-dependent / brand-constant)
    │  ├─ sign-in/ sign-up/ sso-callback/   # Google-only auth pages
@@ -100,6 +100,16 @@ on the redirecting matcher.
 
 Public legal routes: `/privacy` and `/terms` (static), plus the site-wide
 consent gate mounted in the root layout.
+
+---
+
+## Public pages and Clerk
+
+- `ClerkProvider` is in `components/layout/auth-provider.tsx`, not the root layout. Only the `(app)`, `sign-in`, `sign-up` and `sso-callback` layouts use it, so public pages render without the Clerk handshake.
+- Root `app/loading.tsx` removed (it made static HTML ship its content inside a hidden div).
+- The consent dialog is server-rendered; `lib/consent.ts` holds the cookie constants and a pre-paint script.
+- Public-to-app links use `components/ui/app-link.tsx` (full page load), because Clerk renews an expired session token only on a document request.
+- SEO: `lib/seo.ts`, JSON-LD, `app/opengraph-image.tsx`, `public/llms.txt`, truthful sitemap dates; `/sign-in` and `/sign-up` are noindex.
 
 ---
 
