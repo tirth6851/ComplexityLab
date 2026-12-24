@@ -11,7 +11,9 @@
 > during the 2026-08-11 audit (out of scope for that session); treat specifics here
 > as "probably still true in spirit, verify before relying on exact numbers."
 >
-> **Status as of 2026-08-11 (current):** `typecheck ✅ · lint ✅ · build ✅
+> **Status as of 2026-12-24 (current):** `perf/public-pages-without-clerk` shipped to `main`. `typecheck ✅ · lint ✅ · build ✅ · test ✅ (71 files / 718 tests)`. Public pages now render without the Clerk handshake (`ClerkProvider` in `components/layout/auth-provider.tsx`), with SEO additions and a Lighthouse mobile gain on the home page (score 79→91). Blockers as of 2026-12-24: Supabase host `hhnmxyyrihrpyerdmgdw.supabase.co` does not resolve (NXDOMAIN); live Clerk still uses `pk_test`; Vercel secrets `GROQ_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CLERK_SECRET_KEY` need rotation (marked "Needs Attention"). Supabase and Clerk are handled by another developer.
+>
+> **Status as of 2026-08-11 (previous):** `typecheck ✅ · lint ✅ · build ✅
 > (39 routes) · test ✅ (48 files / 505 tests)`. CI now runs these on every push/PR
 > (`.github/workflows/ci.yml`). Global rate limiting is now optionally Redis-backed
 > (`lib/rate-limit.ts`, opt-in via `UPSTASH_REDIS_REST_URL`/`_TOKEN`). `npm audit`
