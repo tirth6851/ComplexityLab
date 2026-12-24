@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage, ContentSection, CodeBlock } from "@/components/content/content-page";
+import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Quicksort Time Complexity: Best, Average, and Worst Case",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     description:
       "How quicksort's partition step works, why it's O(n log n) on average but O(n²) in the worst case, and how pivot choice affects that risk.",
     url: "/algorithms/quicksort",
+    images: [OG_IMAGE],
     // "article" is the only OpenGraph type the Metadata type allows modifiedTime on.
     type: "article",
     modifiedTime: "2026-07-25",
@@ -25,6 +27,7 @@ export default function QuicksortPage() {
       title="Quicksort"
       dek="A divide-and-conquer sort that picks a pivot, partitions the array around it, and recurses — O(n log n) on average, but O(n²) if the pivot choice keeps going wrong."
       lastUpdated="2026-07-25"
+      articlePath="/algorithms/quicksort"
     >
       <ContentSection heading="The partition idea">
         <p>

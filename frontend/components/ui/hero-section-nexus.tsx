@@ -28,6 +28,7 @@ import {
   type SVGProps,
 } from "react";
 import { Logo } from "@/components/layout/logo";
+import { AppLink } from "@/components/ui/app-link";
 import { CleanMotionBackground } from "@/components/ui/clean-motion-background";
 import { cn } from "@/lib/utils";
 
@@ -40,11 +41,11 @@ const ROTATING_WORDS = [
 ] as const;
 
 const NAV_ITEMS = [
-  { label: "Analyzer", href: "/analyzer" },
-  { label: "Dashboard", href: "/dashboard" },
-  { label: "History", href: "/analyses" },
-  { label: "Snippets", href: "/snippets" },
-  { label: "Cheat Sheet", href: "/complexity-cheatsheet" },
+  { label: "Analyzer", href: "/analyzer", fullLoad: true },
+  { label: "Dashboard", href: "/dashboard", fullLoad: true },
+  { label: "History", href: "/analyses", fullLoad: true },
+  { label: "Snippets", href: "/snippets", fullLoad: true },
+  { label: "Cheat Sheet", href: "/complexity-cheatsheet", fullLoad: false },
 ] as const;
 
 interface Dot {
@@ -308,22 +309,25 @@ function MiniCodeTrace() {
 
 function NavLink({
   href,
+  fullLoad,
   children,
   onClick,
 }: {
   href: string;
+  fullLoad: boolean;
   children: React.ReactNode;
   onClick?: () => void;
 }) {
+  const LinkTag = fullLoad ? AppLink : Link;
   return (
-    <Link
+    <LinkTag
       href={href}
       onClick={onClick}
       className="group relative py-1 text-sm font-medium text-ink-secondary transition-colors hover:text-foreground"
     >
       {children}
       <span className="absolute inset-x-0 -bottom-1 h-px scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100" />
-    </Link>
+    </LinkTag>
   );
 }
 
@@ -377,6 +381,7 @@ export function HeroSectionNexus() {
               key: item.label,
               label: item.label,
               href: item.href,
+              fullLoad: item.fullLoad,
             }))}
             mode="hover"
             ariaLabel="Primary navigation"
@@ -387,15 +392,15 @@ export function HeroSectionNexus() {
           />
 
           <div className="hidden items-center gap-3 md:flex">
-            <Link href="/sign-in" className="text-sm font-medium text-ink-secondary hover:text-foreground">
+            <AppLink href="/sign-in" className="text-sm font-medium text-ink-secondary hover:text-foreground">
               Sign in
-            </Link>
-            <Link
+            </AppLink>
+            <AppLink
               href="/analyzer"
               className="inline-flex h-9 items-center gap-2 rounded-ds-md bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-glow-green transition hover:brightness-110"
             >
               Start Analyzing
-            </Link>
+            </AppLink>
           </div>
 
           <button
@@ -422,6 +427,7 @@ export function HeroSectionNexus() {
                   <NavLink
                     key={item.label}
                     href={item.href}
+                    fullLoad={item.fullLoad}
                     onClick={() => setMobileOpen(false)}
                   >
                     {item.label}
@@ -474,19 +480,19 @@ export function HeroSectionNexus() {
           animate={{ y: 0 }}
           transition={{ delay: 0.36, duration: 0.55, ease: "easeOut" }}
         >
-          <Link
+          <AppLink
             href="/analyzer"
             className="inline-flex h-11 items-center gap-2 rounded-ds-md bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-glow-green transition hover:brightness-110"
           >
             Start Analyzing
             <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-          <Link
+          </AppLink>
+          <AppLink
             href="/dashboard"
             className="inline-flex h-11 items-center gap-2 rounded-ds-md border border-line bg-card/55 px-5 text-sm font-semibold text-foreground backdrop-blur transition hover:border-primary/40 hover:bg-surface-raised"
           >
             View Dashboard
-          </Link>
+          </AppLink>
         </motion.div>
 
         <p className="mt-4 text-sm text-ink-secondary">

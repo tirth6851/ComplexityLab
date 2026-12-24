@@ -5,13 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  CONSENTED_ATTRIBUTE,
+  CONSENT_COOKIE,
+  CONSENT_VERSION,
+} from "@/lib/consent";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const CONSENT_COOKIE = "cl-consent";
-/** Bump when the privacy policy / terms materially change to re-prompt. */
-const CONSENT_VERSION = "v1";
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /** Pages that must stay readable BEFORE consent (the policies themselves). */
@@ -32,9 +34,12 @@ function subscribe(listener: () => void): () => void {
 function getSnapshot(): boolean {
   return hasConsent();
 }
-/** During SSR/hydration assume consented; the client corrects after mount. */
+/**
+ * The dialog is server-rendered so it paints without waiting for hydration;
+ * returning visitors have it hidden by CSS until the client removes it.
+ */
 function getServerSnapshot(): boolean {
-  return true;
+  return false;
 }
 
 function storeConsent(): void {
@@ -58,8 +63,16 @@ export function ConsentGate() {
 
   // Focus trap + Escape handler while dialog is visible.
   React.useEffect(() => {
-    if (consented || EXEMPT_PATHS.includes(pathname)) return;
+    // The hydration pass still sees the server snapshot, so ask the cookie too.
+    if (consented || hasConsent() || EXEMPT_PATHS.includes(pathname)) return;
     const dialog = dialogRef.current;
+
+    // A cookie cleared mid-visit must not leave a CSS-hidden blocking dialog.
+    document.documentElement.removeAttribute(CONSENTED_ATTRIBUTE);
+    // autoFocus does not fire when hydrating server HTML.
+    if (dialog && !dialog.contains(document.activeElement)) {
+      dialog.querySelector<HTMLElement>("[data-consent-accept]")?.focus();
+    }
 
     const onKey = (e: KeyboardEvent) => {
       // Consent is mandatory — Escape is intentionally not wired to a dismiss
@@ -101,6 +114,7 @@ export function ConsentGate() {
   return (
     <div
       ref={dialogRef}
+      data-consent-gate
       role="dialog"
       aria-modal="true"
       aria-labelledby="consent-title"
@@ -136,7 +150,7 @@ export function ConsentGate() {
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <Button autoFocus onClick={accept}>
+          <Button data-consent-accept onClick={accept}>
             Accept and continue
           </Button>
           <Button variant="outline" onClick={decline}>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { Logo } from "@/components/layout/logo";
 import { Badge } from "@/components/ui/badge";
 import { SITE } from "@/constants/site";
@@ -220,12 +221,12 @@ export default function AboutPage() {
             complexity — one analysis at a time.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link
+            <AppLink
               href="/analyzer"
               className="inline-flex h-10 items-center justify-center gap-2 rounded-ds-md border border-transparent bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_14px_34px_-18px_rgba(0,229,153,0.95)] transition-all duration-150 ease-ds hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Open Analyzer
-            </Link>
+            </AppLink>
             <Link
               href="/"
               className="inline-flex h-10 items-center justify-center gap-2 rounded-ds-md border border-line-subtle bg-card/45 px-4 text-sm font-medium text-ink-primary shadow-ds-sm transition-all duration-150 ease-ds hover:border-primary/35 hover:bg-surface-raised hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"

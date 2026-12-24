@@ -1,0 +1,26 @@
+# ComplexityLab
+
+> Free Big-O calculator and reference pages on time and space complexity. The calculator needs no sign-up.
+
+The calculator reads source code without running it and estimates time and space complexity with a short explanation. Treat results as estimates. It supports TypeScript, JavaScript, Python, Java, Go, Rust and C++.
+
+## Tool
+
+- [Big-O Calculator](https://www.complexitylab.top/big-o-calculator): Paste code and get its time and space complexity.
+
+## Reference
+
+- [Big-O Cheat Sheet](https://www.complexitylab.top/complexity-cheatsheet): Common complexity classes from O(1) to O(n!), with code examples.
+- [FAQ](https://www.complexitylab.top/faq): Answers to common questions about Big-O notation and complexity analysis.
+
+## Guides
+
+- [How to Analyze Time Complexity](https://www.complexitylab.top/guides/how-to-analyze-time-complexity): Deriving Big-O from loops, nested loops and recursion.
+- [Space Complexity Explained](https://www.complexitylab.top/guides/space-complexity-explained): Auxiliary space versus input space, and why recursion costs stack space.
+- [Big-O vs. Big-Theta vs. Big-Omega](https://www.complexitylab.top/guides/big-o-vs-big-theta-vs-big-omega): Upper, lower and tight bounds with worked examples.
+
+## Algorithms
+
+- [Binary Search](https://www.complexitylab.top/algorithms/binary-search): Why it runs in O(log n) and needs sorted input.
+- [Merge Sort](https://www.complexitylab.top/algorithms/merge-sort): O(n log n) time in every case, with O(n) space.
+- [Quicksort](https://www.complexitylab.top/algorithms/quicksort): O(n log n) on average, O(n^2) in the worst case.

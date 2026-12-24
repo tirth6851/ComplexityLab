@@ -14,16 +14,36 @@ import {
 } from "lucide-react";
 import { HeroSectionNexus } from "@/components/ui/hero-section-nexus";
 import { SectionShell } from "@/components/marketing/section-shell";
+import { AppLink } from "@/components/ui/app-link";
 import { Badge } from "@/components/ui/badge";
 import { buttonClassName } from "@/components/ui/button";
 import { Logo } from "@/components/layout/logo";
 import { SITE } from "@/constants/site";
+import { BASE_URL, OG_IMAGE, ORGANIZATION, toJsonLd } from "@/lib/seo";
+
+const TITLE = `Free Big-O Calculator | ${SITE.name}`;
+const DESCRIPTION =
+  "Free Big-O calculator: paste code and get its time and space complexity with a short explanation. No sign-up. Plus guides and a cheat sheet.";
 
 export const metadata: Metadata = {
-  title: `${SITE.name} - Master Big-O with Visual Code Tracing`,
-  description:
-    "Analyze code, understand time and space complexity, visualize execution flow, and improve solutions with AI-powered guidance.",
+  // Absolute: the root layout template would append the site name a second time.
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/",
+    siteName: SITE.name,
+    type: "website",
+    images: [OG_IMAGE],
+  },
 };
+
+const jsonLd = toJsonLd({
+  "@context": "https://schema.org",
+  "@graph": [{ "@type": "WebSite", name: SITE.name, url: BASE_URL }, ORGANIZATION],
+});
 
 const platformCards = [
   {
@@ -91,6 +111,7 @@ const trustSignals = [
 export default function Home() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
@@ -221,16 +242,16 @@ export default function Home() {
                 Authentication, saved history, dashboard data, and the AI analyzer routes remain wired into the existing ComplexityLab app.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/analyzer" className={buttonClassName({ size: "lg" })}>
+                <AppLink href="/analyzer" className={buttonClassName({ size: "lg" })}>
                   Start Analyzing
                   <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-                <Link
+                </AppLink>
+                <AppLink
                   href="/dashboard"
                   className={buttonClassName({ variant: "outline", size: "lg" })}
                 >
                   Dashboard
-                </Link>
+                </AppLink>
                 <Link
                   href="/guides/how-to-analyze-time-complexity"
                   className={buttonClassName({ variant: "outline", size: "lg" })}

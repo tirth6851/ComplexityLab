@@ -14,6 +14,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { AppLink } from "@/components/ui/app-link";
 import { cn } from "@/lib/utils";
 
 export type CleanMotionMode = "hover" | "select" | "both";
@@ -22,6 +23,8 @@ export interface CleanMotionItem<Key extends string = string> {
   key: Key;
   label: ReactNode;
   href?: string;
+  /** Navigate with a full page load; see AppLink. */
+  fullLoad?: boolean;
   disabled?: boolean;
   icon?: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 }
@@ -149,8 +152,9 @@ export function CleanMotionBackground<Key extends string = string>({
         ) : null;
 
         if (item.href && !item.disabled) {
+          const LinkTag = item.fullLoad ? AppLink : Link;
           return (
-            <Link
+            <LinkTag
               key={item.key}
               href={item.href}
               role={itemRole}
@@ -167,7 +171,7 @@ export function CleanMotionBackground<Key extends string = string>({
             >
               {background}
               {content}
-            </Link>
+            </LinkTag>
           );
         }
 

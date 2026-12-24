@@ -4,9 +4,9 @@ import {
   JetBrains_Mono,
   Space_Grotesk,
 } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
 import { ConsentGate } from "@/components/legal/consent-gate";
 import { SITE } from "@/constants/site";
+import { CONSENT_BOOT_SCRIPT } from "@/lib/consent";
 import { SiteBanner } from "@/components/marketing/site-banner";
 import { SiteSearch } from "@/components/marketing/site-search";
 import { UtmCapture } from "@/components/marketing/utm-capture";
@@ -83,35 +83,37 @@ export default function RootLayout({
   // --font-display on :root, where a var() cannot see variables declared on
   // <body> (the fonts silently fell back to the browser serif).
   return (
-    <ClerkProvider
-      signInUrl="/sign-in"
-      signUpUrl="/sign-up"
-      afterSignOutUrl="/"
+    <html
+      lang="en"
+      className={`dark ${spaceGrotesk.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
     >
-      <html
-        lang="en"
-        className={`dark ${spaceGrotesk.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable}`}
-        suppressHydrationWarning
-      >
-        <head>
-          <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        </head>
-        <body className="font-sans antialiased">
-          {/* Visual chrome that reads page scroll state — mounted first so it
-              paints above everything else without fighting z-index. */}
-          <ScrollProgressBar />
-          <SiteBanner />
-          {/* Invisible until triggered — safe to mount once, site-wide. */}
-          <UtmCapture />
-          <SiteSearch />
-          {children}
-          {/* Floating chrome, bottom corners — both self-hide on the
-              authenticated (app) shell, which has its own nav/Chat feature. */}
-          <BackToTop />
-          <FloatingContact />
-          <ConsentGate />
-        </body>
-      </html>
-    </ClerkProvider>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_BOOT_SCRIPT }} />
+        {/* Without JavaScript the dialog could never be dismissed. */}
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html:
+              "<style>[data-consent-gate]{display:none!important}</style>",
+          }}
+        />
+      </head>
+      <body className="font-sans antialiased">
+        {/* Visual chrome that reads page scroll state — mounted first so it
+            paints above everything else without fighting z-index. */}
+        <ScrollProgressBar />
+        <SiteBanner />
+        {/* Invisible until triggered — safe to mount once, site-wide. */}
+        <UtmCapture />
+        <SiteSearch />
+        {children}
+        {/* Floating chrome, bottom corners — both self-hide on the
+            authenticated (app) shell, which has its own nav/Chat feature. */}
+        <BackToTop />
+        <FloatingContact />
+        <ConsentGate />
+      </body>
+    </html>
   );
 }

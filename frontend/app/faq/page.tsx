@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage, ContentSection } from "@/components/content/content-page";
+import { OG_IMAGE } from "@/lib/seo";
 import { FaqItem } from "@/components/content/faq-item";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     description:
       "Answers to common questions about Big-O notation, time and space complexity, and how to analyze algorithms.",
     url: "/faq",
+    images: [OG_IMAGE],
     // "article" is the only OpenGraph type the Metadata type allows modifiedTime on.
     type: "article",
     modifiedTime: "2026-07-25",

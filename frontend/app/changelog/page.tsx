@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage, ContentSection } from "@/components/content/content-page";
+import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Changelog",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     title: "ComplexityLab Changelog",
     description: "What's new in ComplexityLab — new content pages, SEO fixes, and product updates.",
     url: "/changelog",
+    images: [OG_IMAGE],
   },
 };
 

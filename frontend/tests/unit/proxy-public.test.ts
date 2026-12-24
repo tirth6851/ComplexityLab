@@ -16,7 +16,7 @@ const run = (path: string) => {
 };
 
 describe("proxy", () => {
-  it.each(["/", "/faq", "/big-o-calculator", "/algorithms/quicksort"])(
+  it.each(["/", "/faq", "/big-o-calculator", "/algorithms/quicksort", "/opengraph-image", "/llms.txt"])(
     "leaves the public page %s alone",
     (path) => expect(run(path)).toBe(false),
   );

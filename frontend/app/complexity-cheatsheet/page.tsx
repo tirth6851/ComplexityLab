@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage, ContentSection, CodeBlock } from "@/components/content/content-page";
+import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Big-O Cheat Sheet: Time & Space Complexity Reference",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     description:
       "A scannable reference for the common Big-O complexity classes, with code examples and where each one shows up in real algorithms.",
     url: "/complexity-cheatsheet",
+    images: [OG_IMAGE],
     // "article" is the only OpenGraph type the Metadata type allows modifiedTime on.
     type: "article",
     modifiedTime: "2026-07-25",
@@ -83,6 +85,7 @@ export default function ComplexityCheatsheetPage() {
       title="Big-O Cheat Sheet"
       dek="The common time and space complexity classes, ranked from fastest to slowest, with plain-English explanations and where each one actually shows up in code."
       lastUpdated="2026-07-25"
+      articlePath="/complexity-cheatsheet"
     >
       <ContentSection heading="Complexity classes at a glance">
         <div className="overflow-x-auto rounded-ds-md border border-line">

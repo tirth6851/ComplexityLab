@@ -481,3 +481,8 @@
     display: none !important;
   }
 }
+
+/* Unlayered so it beats the dialog's `flex` utility. */
+html[data-consented] [data-consent-gate] {
+  display: none;
+}
