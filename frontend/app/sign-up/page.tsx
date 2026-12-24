@@ -7,6 +7,8 @@ import { GoogleAuthButton } from "@/components/ui/google-auth-button";
 
 export const metadata: Metadata = {
   title: "Sign up · ComplexityLab",
+  alternates: { canonical: "/sign-up" },
+  robots: { index: false, follow: true },
 };
 
 export default async function SignUpPage() {

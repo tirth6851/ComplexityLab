@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage, ContentSection } from "@/components/content/content-page";
 import { PUBLIC_AI_IP_DAILY_CAP, PUBLIC_MAX_CODE_LENGTH } from "@/lib/limits";
+import { OG_IMAGE } from "@/lib/seo";
 import { Calculator } from "./calculator";
 
 const TITLE = "Big-O Calculator: Time and Space Complexity of Your Code";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/big-o-calculator" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/big-o-calculator", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/big-o-calculator", type: "website", images: [OG_IMAGE] },
 };
 
 /** Rendered on the page and copied into the FAQPage structured data. */

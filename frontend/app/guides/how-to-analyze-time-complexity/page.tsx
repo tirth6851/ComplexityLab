@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage, ContentSection, CodeBlock } from "@/components/content/content-page";
+import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "How to Analyze Time Complexity of Any Algorithm",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     description:
       "A step-by-step method for deriving Big-O from source code: loops, nested loops, recursion, and dominant-term simplification.",
     url: "/guides/how-to-analyze-time-complexity",
+    images: [OG_IMAGE],
     // "article" is the only OpenGraph type the Metadata type allows modifiedTime on.
     type: "article",
     modifiedTime: "2026-07-25",
@@ -25,6 +27,7 @@ export default function HowToAnalyzeTimeComplexityGuide() {
       title="How to Analyze Time Complexity of Any Algorithm"
       dek="A repeatable method for reading a function and deriving its Big-O — no memorization required, just five patterns applied consistently."
       lastUpdated="2026-07-25"
+      articlePath="/guides/how-to-analyze-time-complexity"
     >
       <ContentSection heading="1. Start by counting the basic operations">
         <p>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage, ContentSection, CodeBlock } from "@/components/content/content-page";
+import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Binary Search Time Complexity Explained",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     description:
       "How binary search achieves O(log n) time complexity, why the input must be sorted, and a step-by-step worked example.",
     url: "/algorithms/binary-search",
+    images: [OG_IMAGE],
     // "article" is the only OpenGraph type the Metadata type allows modifiedTime on.
     type: "article",
     modifiedTime: "2026-07-25",
@@ -25,6 +27,7 @@ export default function BinarySearchPage() {
       title="Binary Search"
       dek="A search algorithm that finds a target value in a sorted collection by repeatedly halving the search space — O(log n) time instead of O(n)."
       lastUpdated="2026-07-25"
+      articlePath="/algorithms/binary-search"
     >
       <ContentSection heading="What is binary search?">
         <p>

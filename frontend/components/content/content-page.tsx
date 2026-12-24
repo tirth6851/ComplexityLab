@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/layout/logo";
 import { SiteSearchTrigger } from "@/components/marketing/site-search";
+import { BASE_URL, ORGANIZATION, toJsonLd } from "@/lib/seo";
 
 /** Formats an ISO date ("2026-08-15") as "August 15, 2026" without pulling in a date library. */
 function formatLastUpdated(isoDate: string): string {
@@ -22,6 +23,7 @@ export function ContentPage({
   title,
   dek,
   lastUpdated,
+  articlePath,
   children,
 }: {
   eyebrow: string;
@@ -29,10 +31,28 @@ export function ContentPage({
   dek: string;
   /** ISO date string ("2026-08-15") sourced from real edit history — never fabricated. */
   lastUpdated?: string;
+  /** Set on guide and reference articles to emit TechArticle structured data. */
+  articlePath?: string;
   children: ReactNode;
 }) {
   return (
     <div className="min-h-screen bg-background">
+      {articlePath && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: toJsonLd({
+              "@context": "https://schema.org",
+              "@type": "TechArticle",
+              headline: title,
+              description: dek,
+              url: `${BASE_URL}${articlePath}`,
+              dateModified: lastUpdated,
+              publisher: ORGANIZATION,
+            }),
+          }}
+        />
+      )}
       {/* `flex-wrap` + `min-h` (not a fixed `h-16`): at ~390px the nav row no
           longer fit alongside the logo + search trigger on one line (was
           silently breaking "Cheat Sheet" onto two lines mid-word, confirmed
