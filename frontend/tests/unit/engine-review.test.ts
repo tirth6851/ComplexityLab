@@ -60,3 +60,17 @@ describe("notations with several parts", () => {
     expect(sameNotation("O(n · 2ⁿ)", "O(2ⁿ)")).toBe(false);
   });
 });
+
+describe("code pasted with the wrong language selected", () => {
+  const JS = "function f(a) {\n  for (const x of a) {\n    g(x);\n  }\n}";
+  const PY = "def f(a):\n    for x in a:\n        print(x)";
+  it.each([
+    [JS, "python", true],
+    [PY, "javascript", true],
+    [PY, "python", false],
+  ])("doubts the answer only when they differ", (code, language, doubtful) => {
+    const result = analyzeCode({ code, language });
+    expect(result.confidence < 0.8).toBe(doubtful);
+    expect(/check that setting/.test(result.notes.join(" "))).toBe(doubtful);
+  });
+});

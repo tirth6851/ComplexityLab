@@ -9,13 +9,15 @@
 ## Current sprint: Calculator without AI, and timing real code (2026-12-24)
 
 **Branch:** `feature/measured-complexity` (not deployed; awaiting the owner's try-out).
-**Gate status:** `typecheck ✅ · lint ✅ · build ✅ · test 75 files / 1,078 tests ✅`
+**Gate status:** `typecheck ✅ · lint ✅ · build ✅ · test 76 files / 1,260 tests ✅`
 
 - `/big-o-calculator` answers with a rebuilt local rule engine (`parse.ts`, `estimate.ts`, `cost.ts`), instantly and in the browser. It says "Not sure" when it cannot follow the code. AI is an optional second opinion. Signed-in `/analyzer` now works the same way: rules first, "Get a second opinion" calls `/api/analyze`, and "Use the AI's answer" makes that the result to save. Timing is on the calculator only.
 - "Measure it" times pasted JavaScript in a sandboxed iframe + worker (`lib/measure`).
 - **Accuracy on unseen programs, first try (time class):** old engine 25/60, new 47/60. Twelve of its 55 confident answers were wrong. Earlier unseen sets: 57/70 and 48/70. All misses but four were then fixed and saved as tests, so these programs no longer measure accuracy. On 15 of the 60, AI got 15 and the rules 13.
 - Added after the owner's try-out: union-find (`O(α(n))` per operation), shuffle-until-sorted (`O(n · n!)` average), and method calls on objects of classes in the code. A call inside a loop or `if` test is no longer read as a new function.
-- **Known gaps:** spiral matrix walks (n² instead of n·m), jump search, C++ containers passed by value, `std::lower_bound` on a `std::set`.
+- **Overnight round, two new sets of 80 programs (time class):** the rules were tuned on set A only, then set B was scored once without looking at it. **Set B: 45/80 → 52/80 right, "sure but wrong" 21 → 16** (56 sure answers, so about 2 in 7 were wrong). This is the figure to quote. Set A went 54 → 77, but it was tuned on. After scoring, set B's misses were studied and 15 more fixed (67/80); that second figure is not a fair test. 144 of the 160 programs are now in the corpus (426 in total).
+- New: divide and conquer with any number of parts (`n^1.58`, `n^2.81`), `n · 2ⁿ` / `n · n!` when results are copied, k-way choices (`9ⁿ`), heap slots, buckets and tallies, radix digits (`n·d`), and extra doubt for programs with 5+ loops or over 30 lines, or when the code does not look like the selected language.
+- **Known gaps:** two input sizes sometimes reported as one (`n²` instead of `n·m`), linear sieve, `log log n`, Catalan-type counts (`4ⁿ`), `log² n` tree counting, `2^(n/2)`. Memory answers are weaker than time (66/80 on set B) and "Not sure" covers time only. Also spiral matrix walks (n² instead of n·m), jump search, C++ containers passed by value, `std::lower_bound` on a `std::set`.
 
 ---
 
