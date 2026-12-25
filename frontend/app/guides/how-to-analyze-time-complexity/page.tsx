@@ -206,6 +206,30 @@ export default function HowToAnalyzeTimeComplexityGuide() {
               Quicksort — best, average, and O(n²) worst case explained
             </Link>
           </li>
+          <li>
+            <Link href="/guides/nested-loops-time-complexity" className="text-primary hover:underline">
+              Nested Loops Time Complexity
+            </Link>
+            : dependent, doubling and sliding-window loops.
+          </li>
+          <li>
+            <Link href="/guides/recursive-function-time-complexity" className="text-primary hover:underline">
+              Recursive Function Time Complexity
+            </Link>
+            : counting calls and work per call.
+          </li>
+          <li>
+            <Link href="/algorithms/python-sort" className="text-primary hover:underline">
+              Python Sort
+            </Link>
+            : what sorted() and list.sort() cost.
+          </li>
+          <li>
+            <Link href="/algorithms/bfs-and-dfs" className="text-primary hover:underline">
+              BFS and DFS
+            </Link>
+            : O(V + E) graph search and its memory use.
+          </li>
         </ul>
         <p>
           This guide covers time complexity — for the memory side of the same analysis, see{" "}

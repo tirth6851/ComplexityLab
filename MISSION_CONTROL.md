@@ -6,7 +6,18 @@
 
 ---
 
-## Current sprint: Public pages without Clerk, SEO, performance (2026-12-24)
+## Current sprint: Four search-led content pages (2026-12-24)
+
+**Branch:** `content/complexity-guides` (not deployed; awaiting the owner's review).
+**Gate status:** `typecheck ✅ · lint ✅ · build ✅ · test 71 files / 730 tests ✅`
+
+- New pages: `/guides/nested-loops-time-complexity`, `/guides/recursive-function-time-complexity`, `/algorithms/python-sort`, `/algorithms/bfs-and-dfs`. Topics came from Google autocomplete phrases.
+- New migration `20261224000000_service_role_only.sql` stops the public anon key from calling `apply_progress_event` and `bump_ai_usage`. Tested on a throwaway PGlite database; **not applied to any real database**.
+- **Playground is down in production:** `/api/execute` returns 503 because the daily quota lives in Supabase, whose host does not resolve (`execute.quota_check_failed` in the Vercel logs). It fails closed on purpose, because runs cost money.
+
+---
+
+## Previous sprint: Public pages without Clerk, SEO, performance (2026-12-24)
 
 **Shipped to `main` 2026-12-24** from `perf/public-pages-without-clerk`. **Still untested:** Google sign-in, sign-out and opening the dashboard from a public page after the session token expires.
 **Gate status:** `typecheck ✅ · lint ✅ · build ✅ · test 71 files / 718 tests ✅`

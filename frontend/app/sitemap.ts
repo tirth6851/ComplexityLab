@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { BASE_URL } from "@/lib/seo";
 
-// The "Last updated" date those pages display. A build time would claim every
-// page changed on every deploy.
+// The "Last updated" date the original pages display; newer pages carry their own.
+// A build time would claim every page changed on every deploy.
 const ARTICLE_UPDATED = "2026-07-25";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -17,6 +17,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/algorithms/quicksort", changeFrequency: "monthly", priority: 0.7, lastModified: ARTICLE_UPDATED },
     { path: "/guides/space-complexity-explained", changeFrequency: "monthly", priority: 0.8, lastModified: ARTICLE_UPDATED },
     { path: "/guides/big-o-vs-big-theta-vs-big-omega", changeFrequency: "monthly", priority: 0.8, lastModified: ARTICLE_UPDATED },
+    { path: "/guides/nested-loops-time-complexity", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-24" },
+    { path: "/guides/recursive-function-time-complexity", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-24" },
+    { path: "/algorithms/python-sort", changeFrequency: "monthly", priority: 0.7, lastModified: "2026-12-24" },
+    { path: "/algorithms/bfs-and-dfs", changeFrequency: "monthly", priority: 0.7, lastModified: "2026-12-24" },
     { path: "/faq", changeFrequency: "monthly", priority: 0.7, lastModified: ARTICLE_UPDATED },
     { path: "/changelog", changeFrequency: "weekly", priority: 0.4 },
     { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },

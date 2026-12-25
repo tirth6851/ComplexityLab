@@ -13,6 +13,10 @@ describe("SITE_SEARCH_INDEX", () => {
         "/algorithms/binary-search",
         "/big-o-calculator",
         "/algorithms/merge-sort",
+        "/guides/nested-loops-time-complexity",
+        "/guides/recursive-function-time-complexity",
+        "/algorithms/python-sort",
+        "/algorithms/bfs-and-dfs",
         "/algorithms/quicksort",
         "/changelog",
         "/complexity-cheatsheet",
@@ -80,6 +84,15 @@ describe("searchSite — relevance", () => {
   it("finds the theta/omega guide for an omega query", () => {
     const results = searchSite("big omega");
     expect(results[0]?.href).toBe("/guides/big-o-vs-big-theta-vs-big-omega");
+  });
+
+  it.each([
+    ["nested loops", "/guides/nested-loops-time-complexity"],
+    ["recursive", "/guides/recursive-function-time-complexity"],
+    ["python sort", "/algorithms/python-sort"],
+    ["dfs", "/algorithms/bfs-and-dfs"],
+  ])("finds the page for %s", (query, href) => {
+    expect(searchSite(query)[0]?.href).toBe(href);
   });
 
   it("is case-insensitive", () => {

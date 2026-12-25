@@ -15,6 +15,10 @@ import Space, { metadata as space } from "@/app/guides/space-complexity-explaine
 import BinarySearch, { metadata as binarySearch } from "@/app/algorithms/binary-search/page";
 import MergeSort, { metadata as mergeSort } from "@/app/algorithms/merge-sort/page";
 import Quicksort, { metadata as quicksort } from "@/app/algorithms/quicksort/page";
+import NestedLoops, { metadata as nestedLoops } from "@/app/guides/nested-loops-time-complexity/page";
+import Recursion, { metadata as recursion } from "@/app/guides/recursive-function-time-complexity/page";
+import PythonSort, { metadata as pythonSort } from "@/app/algorithms/python-sort/page";
+import BfsDfs, { metadata as bfsDfs } from "@/app/algorithms/bfs-and-dfs/page";
 import { BASE_URL, OG_IMAGE, toJsonLd } from "@/lib/seo";
 
 vi.mock("@/components/ui/hero-section-nexus", () => ({ HeroSectionNexus: () => null }));
@@ -30,6 +34,10 @@ const articles = [
   [BinarySearch, binarySearch],
   [MergeSort, mergeSort],
   [Quicksort, quicksort],
+  [NestedLoops, nestedLoops],
+  [Recursion, recursion],
+  [PythonSort, pythonSort],
+  [BfsDfs, bfsDfs],
 ] as const;
 
 const jsonLd = (container: HTMLElement) =>
@@ -92,7 +100,7 @@ describe("sitemap", () => {
     const text = readFileSync("public/llms.txt", "utf8");
     const links = [...text.matchAll(/\]\((\S+?)\)(?=:)/g)].map((match) => match[1]);
     expect(links.length).toBe(text.match(/^- \[/gm)!.length);
-    expect(links.length).toBeGreaterThanOrEqual(9);
+    expect(links.length).toBeGreaterThanOrEqual(13);
     for (const link of links) expect(entries.map((entry) => entry.url)).toContain(link);
   });
 });

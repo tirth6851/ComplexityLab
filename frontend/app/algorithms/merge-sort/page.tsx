@@ -215,6 +215,18 @@ export default function MergeSortPage() {
             — why merge sort&rsquo;s O(n) auxiliary space is the tradeoff for its guaranteed time
             complexity.
           </li>
+          <li>
+            <Link href="/algorithms/python-sort" className="text-primary hover:underline">
+              Python Sort
+            </Link>
+            : what sorted() and list.sort() cost.
+          </li>
+          <li>
+            <Link href="/guides/recursive-function-time-complexity" className="text-primary hover:underline">
+              Recursive Function Time Complexity
+            </Link>
+            : counting calls and work per call.
+          </li>
         </ul>
       </ContentSection>
     </ContentPage>

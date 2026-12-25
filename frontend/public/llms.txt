@@ -18,9 +18,13 @@ The calculator reads source code without running it and estimates time and space
 - [How to Analyze Time Complexity](https://www.complexitylab.top/guides/how-to-analyze-time-complexity): Deriving Big-O from loops, nested loops and recursion.
 - [Space Complexity Explained](https://www.complexitylab.top/guides/space-complexity-explained): Auxiliary space versus input space, and why recursion costs stack space.
 - [Big-O vs. Big-Theta vs. Big-Omega](https://www.complexitylab.top/guides/big-o-vs-big-theta-vs-big-omega): Upper, lower and tight bounds with worked examples.
+- [Nested Loops Time Complexity](https://www.complexitylab.top/guides/nested-loops-time-complexity): Independent, dependent, doubling and sliding-window loops, with Python examples.
+- [Recursive Function Time Complexity](https://www.complexitylab.top/guides/recursive-function-time-complexity): Counting calls and work per call, from factorial to the master theorem.
 
 ## Algorithms
 
 - [Binary Search](https://www.complexitylab.top/algorithms/binary-search): Why it runs in O(log n) and needs sorted input.
 - [Merge Sort](https://www.complexitylab.top/algorithms/merge-sort): O(n log n) time in every case, with O(n) space.
 - [Quicksort](https://www.complexitylab.top/algorithms/quicksort): O(n log n) on average, O(n^2) in the worst case.
+- [Python Sort](https://www.complexitylab.top/algorithms/python-sort): sorted() and list.sort() are O(n log n), and O(n) on ordered data.
+- [BFS and DFS](https://www.complexitylab.top/algorithms/bfs-and-dfs): O(V + E) with an adjacency list, O(V^2) with a matrix.

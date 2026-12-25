@@ -79,6 +79,30 @@ export const SITE_SEARCH_INDEX: SiteSearchEntry[] = [
       "How quicksort's partition step works, why it's O(n log n) on average but O(n²) in the worst case, how pivot choice affects that risk, and a worked example.",
     href: "/algorithms/quicksort",
   },
+  {
+    title: "Nested Loops Time Complexity: O(n²), O(n log n) or O(n)?",
+    description:
+      "How to find the time complexity of nested loops in Python: n times m, dependent inner loops, doubling loops, sliding windows and hidden loops such as list membership tests.",
+    href: "/guides/nested-loops-time-complexity",
+  },
+  {
+    title: "Recursive Function Time Complexity: How to Calculate It",
+    description:
+      "Find the time complexity of a recursive function in Python: factorial, binary search, Fibonacci, memoization, merge sort, subsets and the master theorem.",
+    href: "/guides/recursive-function-time-complexity",
+  },
+  {
+    title: "Python Sort Time Complexity: sorted() and list.sort()",
+    description:
+      "Python's sorted() and list.sort() are O(n log n) on average and in the worst case, and O(n) on ordered data. Space, key functions, stability and pitfalls.",
+    href: "/algorithms/python-sort",
+  },
+  {
+    title: "BFS and DFS Time Complexity: O(V + E) Explained",
+    description:
+      "Why breadth-first and depth-first search run in O(V + E) with an adjacency list and O(V²) with a matrix, plus space costs and correct Python code.",
+    href: "/algorithms/bfs-and-dfs",
+  },
   // Kept last: on a tied score the written guides rank above the tool.
   {
     title: "Big-O Calculator: Time and Space Complexity of Your Code",
