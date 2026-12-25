@@ -30,7 +30,7 @@ describe("growthValue", () => {
   });
 
   it("falls back to linear for unknown notations", () => {
-    expect(growthValue("O(α(n))", 500)).toBe(500);
+    expect(growthValue("O(something)", 500)).toBe(500);
   });
 });
 

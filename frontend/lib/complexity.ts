@@ -110,7 +110,7 @@ export function tierFromNotation(notation = ""): ComplexityTier {
   // Linearithmic (n log n) — must precede the bare-log check below.
   if (/nlog|\)log/.test(n)) return "fair";
   // Logarithmic or constant.
-  if (/log/.test(n) || /\(1\)|\(c\)/.test(n)) return "optimal";
+  if (/log/.test(n) || /\(1\)|\(c\)|\(α/.test(n)) return "optimal";
   // Linear (n) and anything unrecognized.
   return "good";
 }
