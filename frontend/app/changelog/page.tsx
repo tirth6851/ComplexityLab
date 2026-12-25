@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 const ENTRIES = [
   {
     date: "2026-12-24",
-    title: "The Big-O calculator works without AI and can time your code",
-    body: "Answers now come from a rebuilt set of rules that run in your browser, and the calculator says when it is not sure. JavaScript functions can be timed at growing input sizes. AI is an optional second opinion.",
+    title: "The calculator and analyzer work without AI",
+    body: "Answers now come from a rebuilt set of rules that run in your browser, and both pages say when they are not sure. The calculator can also time JavaScript functions at growing input sizes. AI is an optional second opinion.",
   },
   {
     date: "2026-12-24",

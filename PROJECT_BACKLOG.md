@@ -7,7 +7,7 @@
 >
 > **Last updated: 2026-12-24 (calculator without AI, timing real code)**
 >
-> **Awaiting review on `feature/measured-complexity`:** local rule engine as the calculator's main answer, "Measure it" for JavaScript, AI as second opinion. **Ideas next:** use the same engine first on the signed-in analyzer; timing for Python.
+> **Awaiting review on `feature/measured-complexity`:** local rule engine as the main answer on the calculator and the signed-in analyzer, "Measure it" for JavaScript, AI as second opinion. **Ideas next:** timing on the signed-in analyzer; timing for Python.
 >
 > ⚠️ This file had drifted ~7 weeks stale (last substantive update: 2026-06-24) while
 > `main` kept shipping — a full SEO content system (`/about`, `/faq`, `/changelog`,

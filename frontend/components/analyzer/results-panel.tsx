@@ -11,15 +11,14 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { CleanMotionBackground } from "@/components/ui/clean-motion-background";
-import { ProgressiveFluxLoader } from "@/components/ui/progressive-flux-loader";
-import { Skeleton } from "@/components/ui/skeleton";
 import { VerdictReadout } from "@/components/ui/verdict-readout";
 import { MetricGauge } from "@/components/ui/metric-gauge";
 import { ComplexityTimeline } from "./complexity-timeline";
+import { isSure } from "@/lib/analysis/public-result";
 import type { CodeAnalysis } from "@/lib/ai/types";
 import { cn } from "@/lib/utils";
 
-export type AnalyzerStatus = "idle" | "analyzing" | "done" | "error";
+export type AnalyzerStatus = "idle" | "done" | "error";
 
 export interface ResultsPanelProps {
   status: AnalyzerStatus;
@@ -27,7 +26,8 @@ export interface ResultsPanelProps {
   error?: string | null;
   actions?: ReactNode;
   idleAction?: ReactNode;
-  analysisProgress?: number;
+  /** Shown under the verdict, for example a second opinion. */
+  opinion?: ReactNode;
 }
 
 const tabs = [
@@ -57,37 +57,6 @@ function IdleState({ action }: { action?: ReactNode }) {
         </p>
       </div>
       {action && <div className="relative mt-2">{action}</div>}
-    </div>
-  );
-}
-
-function AnalyzingState({ progress }: { progress: number }) {
-  return (
-    <div className="min-h-[560px] space-y-5" aria-busy>
-      <div className="rounded-ds-xl border border-line-subtle bg-surface-panel/55 p-5 shadow-inset-well">
-        <div className="mb-5 flex items-start justify-between gap-3">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-label text-primary">
-              AI analysis
-            </p>
-            <p className="mt-1 text-sm leading-6 text-ink-secondary">
-              Tracing loops, branches, recursion, and allocation patterns.
-            </p>
-          </div>
-          <span className="rounded-pill border border-primary/25 bg-primary/10 px-3 py-1 font-mono text-2xs uppercase tracking-label text-primary">
-            AI pass
-          </span>
-        </div>
-        <ProgressiveFluxLoader value={progress} label="Analysis progress" />
-      </div>
-      <Skeleton className="h-[84px] w-full" />
-      <Skeleton className="h-[84px] w-full" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-[112px]" />
-        ))}
-      </div>
-      <Skeleton className="h-[280px] w-full" />
     </div>
   );
 }
@@ -172,20 +141,24 @@ function TabPanel({
   return (
     <div className="space-y-4">
       <div className="trace-rail rounded-ds-lg border border-line-subtle bg-surface-panel/60 p-5 shadow-inset-well">
-        <p className="cx-label mb-2">AI verdict</p>
+        <p className="cx-label mb-2">Verdict</p>
         <p className="text-sm leading-6 text-ink-secondary">{analysis.verdict}</p>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-ds-lg border border-line-subtle bg-surface-panel/60 p-4 shadow-inset-well">
           <p className="text-xs text-ink-muted">Provider</p>
           <p className="mt-2 font-mono text-sm text-ink-primary">
-            {analysis.provider === "mock" ? "Heuristic engine" : analysis.provider}
+            {analysis.provider === "mock" ? "Rules, no AI" : analysis.provider}
           </p>
         </div>
         <div className="rounded-ds-lg border border-line-subtle bg-surface-panel/60 p-4 shadow-inset-well">
           <p className="text-xs text-ink-muted">Confidence</p>
           <p className="mt-2 font-mono text-sm text-primary">
-            {Math.round(analysis.confidence * 100)}%
+            {analysis.provider !== "mock"
+              ? `${Math.round(analysis.confidence * 100)}%`
+              : isSure(analysis)
+                ? "High"
+                : "Not sure"}
           </p>
         </div>
       </div>
@@ -196,10 +169,13 @@ function TabPanel({
 function ResultState({
   analysis,
   actions,
+  opinion,
 }: {
   analysis: CodeAnalysis;
   actions?: ReactNode;
+  opinion?: ReactNode;
 }) {
+  const byRules = analysis.provider === "mock";
   const [active, setActive] = useState<ResultTab>("time");
 
   return (
@@ -220,7 +196,7 @@ function ResultState({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-xs uppercase tracking-label text-primary">
-            AI results
+            {byRules ? "Worked out by rules, no AI" : "AI answer"}
           </p>
           <h2 className="mt-1 font-display text-2xl font-semibold tracking-normal">
             Complexity breakdown
@@ -247,6 +223,15 @@ function ResultState({
       <p className="rounded-ds-lg border border-line-subtle bg-surface-panel/45 p-4 text-base leading-7 text-ink-secondary shadow-inset-well">
         {analysis.verdict}
       </p>
+
+      {byRules && !isSure(analysis) && (
+        <p className="rounded-ds-lg border border-line-strong p-4 text-sm leading-6 text-ink-primary">
+          Not sure about this one. The rules could not follow part of the code, so treat the answer
+          as a best guess. The notes below say which part.
+        </p>
+      )}
+
+      {opinion}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {analysis.metrics.map((m) => (
@@ -330,15 +315,13 @@ export function ResultsPanel({
   error,
   actions,
   idleAction,
-  analysisProgress = 0,
+  opinion,
 }: ResultsPanelProps) {
   const hasSyntaxError = status === "done" && !!analysis?.syntaxError;
   const statusMessage =
-    status === "analyzing"
-      ? "Analyzing code…"
-      : status === "done" && analysis && !hasSyntaxError
-        ? `Analysis complete. Time ${analysis.time.notation}. Space ${analysis.space.notation}.`
-        : "";
+    status === "done" && analysis && !hasSyntaxError
+      ? `Analysis complete. Time ${analysis.time.notation}. Space ${analysis.space.notation}.`
+      : "";
   const alertMessage =
     status === "error"
       ? `Analysis failed. ${error ?? "Something went wrong while analyzing."}`
@@ -361,12 +344,11 @@ export function ResultsPanel({
         {alertMessage}
       </div>
       {status === "idle" && <IdleState action={idleAction} />}
-      {status === "analyzing" && <AnalyzingState progress={analysisProgress} />}
       {status === "error" && (
         <ErrorState message={error ?? "Something went wrong while analyzing."} />
       )}
       {status === "done" && analysis && (
-        <ResultState analysis={analysis} actions={actions} />
+        <ResultState analysis={analysis} actions={actions} opinion={opinion} />
       )}
     </Card>
   );
