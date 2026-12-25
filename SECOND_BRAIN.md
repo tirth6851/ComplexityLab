@@ -31,6 +31,7 @@
 | D19 | 2026-06-18 | **F4 token accounting strategy:** quota gate uses `ai_usage.message_count` (user turns only, 1 per exchange); token counts are analytics-only and recorded post-stream. Tokens read from Groq's final SSE chunk (`stream_options.include_usage: true`); fallback estimate is `chars/4`. Persisted via `bump_ai_usage` SQL function (atomic upsert — avoids read-modify-write races on concurrent requests). `CHAT_DAILY_QUOTA` is the gate; `tokens_in/out` are never gated — they feed a future usage-analytics panel. |
 | D20 | 2026-08-11 | Rate limiting fulfills D9: `rateLimit()` is now async, tries Upstash Redis (REST API, sorted-set sliding window via `/pipeline` — no SDK dependency) when `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` are set, else in-memory (`rateLimitMemory()`, unchanged, still exported). Any Redis failure (non-2xx, error in pipeline reply, timeout via `AbortSignal.timeout(1500)`, thrown exception) returns `null` from `rateLimitRedis()` and falls through to the in-memory path — a rate-limiter outage must never itself become an outage. Check-then-add across two pipeline calls (not one atomic op) admits a small race under concurrent bursts on the same key; accepted because this module only governs abuse-guard burst limits — anything that must be exact (billing caps) already goes through DB-backed counts (D16), unaffected by this change. |
 | D21 | 2026-12-24 | Public pages render without Clerk: `ClerkProvider` moved to `components/layout/auth-provider.tsx`, used only by the `(app)`, sign-in, sign-up and sso-callback layouts; root `app/loading.tsx` removed; public-to-app links use `components/ui/app-link.tsx` (full page load) | Clerk can renew an expired session token only on a document request, so client-side navigation into the app is unsafe; a root `loading.tsx` made static HTML ship content in a hidden div. Home Lighthouse mobile 79→91. |
+| D22 | 2026-12-24 | Public calculator answers with the local rule engine; AI is an optional second opinion; JavaScript can be timed in a sandboxed iframe + worker | No dependence on an AI quota, instant and repeatable answers, code stays on the device. Signed-in `/analyzer` still asks Groq first |
 
 ## Lessons learned
 
@@ -80,8 +81,8 @@ sprint**, P1–P5.)*
 
 ## Technical debt (carried, accepted)
 
-- Heuristic engine is regex/scan-based (no AST); Python comprehensions not
-  counted as loops; amortized costs ignored.
+- Heuristic engine scans text (no AST), so unusual formatting or indirect code can
+  still fool it. Wrong answers go into `tests/fixtures/complexity-corpus.json`.
 - `getOrCreateProfile()` runs per DB call — 5× per dashboard render (RSC).
   `React.cache()` deduplicates within an RSC render tree but NOT in route
   handlers. Both `/api/execute` and `/api/chat` already resolve `getOrCreateProfile()`

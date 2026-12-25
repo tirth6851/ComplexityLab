@@ -41,8 +41,23 @@ export function growthValue(notation: string, n: number): number {
     case "o(n!)":
       return Math.min(Math.exp(Math.min(logFactorial(size), 700)), Number.MAX_VALUE);
     default:
-      return size;
+      return productValue(normalize(notation), size);
   }
+}
+
+/** Products such as n·m, n⁴, √n, n² log n and log² n, with every input of size n. */
+function productValue(notation: string, size: number): number {
+  const logs = /log[²2]/.test(notation) ? 2 : /log/.test(notation) ? 1 : 0;
+  const poly = notation.replace(/log.*$/, "");
+  const digit = /n\^?([2-9²³⁴⁵⁶⁷⁸⁹])/.exec(poly)?.[1] ?? "";
+  const power = Number(digit) || "²³⁴⁵⁶⁷⁸⁹".indexOf(digit || " ") + 2;
+  let value = /√n/.test(poly) ? Math.sqrt(size) : 1;
+  if (digit) value *= size ** power;
+  else if (/n[·*]?m/.test(poly)) value *= size ** 2;
+  else if (/n√|[vm]\+|n/.test(poly.replace("√n", "")) || logs === 0) {
+    value *= /√n/.test(poly) && !/n√/.test(poly) ? 1 : size;
+  }
+  return value * Math.max(1, Math.log2(size)) ** logs;
 }
 
 /** Compact human formatting: 999 → "999", 10400 → "~10.4K", 1e9 → "~1.0B". */

@@ -6,9 +6,21 @@
 
 ---
 
-## Current sprint: Four search-led content pages (2026-12-24)
+## Current sprint: Calculator without AI, and timing real code (2026-12-24)
 
-**Branch:** `content/complexity-guides` (not deployed; awaiting the owner's review).
+**Branch:** `feature/measured-complexity` (not deployed; awaiting the owner's try-out).
+**Gate status:** `typecheck ✅ · lint ✅ · build ✅ · test 74 files / 1,062 tests ✅`
+
+- `/big-o-calculator` answers with a rebuilt local rule engine (`parse.ts`, `estimate.ts`, `cost.ts`), instantly and in the browser. It says "Not sure" when it cannot follow the code. AI is an optional second opinion. Signed-in `/analyzer` is unchanged (Groq first), but its fallback is the new engine.
+- "Measure it" times pasted JavaScript in a sandboxed iframe + worker (`lib/measure`).
+- **Accuracy on unseen programs, first try (time class):** old engine 25/60, new 47/60. Twelve of its 55 confident answers were wrong. Earlier unseen sets: 57/70 and 48/70. All misses but four were then fixed and saved as tests, so these programs no longer measure accuracy. On 15 of the 60, AI got 15 and the rules 13.
+- **Known gaps:** spiral matrix walks (n² instead of n·m), jump search, C++ containers passed by value, `std::lower_bound` on a `std::set`.
+
+---
+
+## Previous sprint: Four search-led content pages (2026-12-24)
+
+**Shipped to `main` 2026-12-24** from `content/complexity-guides`.
 **Gate status:** `typecheck ✅ · lint ✅ · build ✅ · test 71 files / 730 tests ✅`
 
 - New pages: `/guides/nested-loops-time-complexity`, `/guides/recursive-function-time-complexity`, `/algorithms/python-sort`, `/algorithms/bfs-and-dfs`. Topics came from Google autocomplete phrases.

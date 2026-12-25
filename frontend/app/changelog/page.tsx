@@ -19,6 +19,11 @@ export const metadata: Metadata = {
 const ENTRIES = [
   {
     date: "2026-12-24",
+    title: "The Big-O calculator works without AI and can time your code",
+    body: "Answers now come from a rebuilt set of rules that run in your browser, and the calculator says when it is not sure. JavaScript functions can be timed at growing input sizes. AI is an optional second opinion.",
+  },
+  {
+    date: "2026-12-24",
     title: "Nested loops, recursion, Python sort, and BFS/DFS pages",
     body: "Added guides to finding the time complexity of nested loops and recursive functions, plus pages on what Python's sort costs and why BFS and DFS run in O(V + E).",
   },

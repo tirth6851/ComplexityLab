@@ -1,0 +1,1215 @@
+import {
+  EXP,
+  FACT,
+  GRAPH,
+  LIN,
+  LOG,
+  NLOGN,
+  ONE,
+  SQRT,
+  isOne,
+  maxCost,
+  mul,
+  type Cost,
+} from "./cost";
+import { parseProgram, splitTop, type Fn, type Loop, type Region } from "./parse";
+
+export interface Estimate {
+  time: Cost;
+  space: Cost;
+  loopDepth: number;
+  recursive: boolean;
+  /** What was recognised, in reading order. */
+  notes: string[];
+  /** Reasons the answer may be wrong. Empty means every pattern was recognised. */
+  doubts: string[];
+}
+
+/* ------------------------- Names and values ------------------------- */
+
+const HALF = /(?:\/\/?\s*2\b|>>>?\s*1\b|\*\s*0\.5\b)/;
+const SHRINK = /(?:\/\/?\s*(?:[2-9]|10)\b|>>>?\s*\d)/;
+const HASH_VALUE =
+  /^(?:\{|(?:collections\.)?(?:set|dict|defaultdict|Counter|OrderedDict)\s*\(|new (?:Weak)?(?:Set|Map)\b|new \w*Hash\w*|(?:std::collections::)?Hash(?:Set|Map)|make\s*\(\s*map|map\[)/;
+const HASH_NAME = /(?:set|seen|visited|memo|cache|map|dict|freq|counts?|lookup)$/i;
+const CONST_NAME = /^(?:[A-Z][A-Z0-9_]+|dirs?|directions?|moves|deltas|vowels|offsets)$/;
+const NUMBER = /^-?[\d_.]+(?:[eE]\d+)?[uifl]?\w{0,4}$/;
+const IDENT = /[A-Za-z_$][\w$]*/g;
+
+const escape = (name: string) => name.replace(/[$]/g, "\\$&");
+
+class Names {
+  private values = new Map<string, string[]>();
+  private hashes = new Set<string>();
+  readonly heaps = new Set<string>();
+  readonly linkedLists = new Set<string>();
+  /** Tree-based maps and sets, where every operation costs O(log n). */
+  readonly ordered = new Set<string>();
+  readonly shrunk = new Set<string>();
+
+  constructor(
+    private code: string,
+    readonly params: Set<string>,
+    /** A bare snippet: "n = 10" or "arr = [1, 2, 3]" stands in for the input. */
+    private snippet: boolean,
+  ) {
+    for (const m of code.matchAll(
+      /(?<![\w$])([A-Za-z_$][\w$]*)[ ]?(?::[^=\n;(){}]{1,60})?:?=(?![=>])[ ]?([^\n;]{0,200})/g,
+    )) {
+      const [first = "", ...more] = splitTop(m[2]);
+      this.add(m[1], first);
+      for (const part of more) {
+        const next = /^([A-Za-z_$][\w$]*) ?=(?![=>]) ?(.+)$/.exec(part);
+        if (next) this.add(next[1], next[2]);
+      }
+    }
+    for (const m of code.matchAll(/^[^\S\n]*(?:let |const |var )?\(?((?:mut )?\w+(?:, ?(?:mut )?\w+)+)\)? ?:?= ?([^\n;]{1,200})/gm)) {
+      const names = splitTop(m[1].replace(/mut /g, ""));
+      const values = splitTop(m[2].replace(/^\((.*)\)$/, "$1"));
+      if (names.length === values.length) names.forEach((name, i) => this.add(name, values[i], true));
+    }
+    for (const m of code.matchAll(/\b(?:unordered_(?:map|set)|HashMap|HashSet|Map|Set)<[^;(){}\n]{0,80}>\s*&?\s*(\w+)/g)) {
+      this.hashes.add(m[1]);
+    }
+    for (const m of code.matchAll(/\bLinkedList<[^;(){}\n]{0,80}>\s*(\w+)/g)) this.linkedLists.add(m[1]);
+    for (const m of code.matchAll(/\b(?:priority_queue|PriorityQueue)<[^;(){}\n]{0,120}>\s*(\w+)/g)) {
+      this.heaps.add(m[1]);
+    }
+    for (const m of code.matchAll(/(?:^|[^\w])(?:multi)?(?:map|set|TreeMap|TreeSet|SortedMap|BTreeMap|BTreeSet)<[^;(){}\n]{0,80}>\s*&?\s*(\w+)/g)) {
+      this.ordered.add(m[1]);
+      this.hashes.add(m[1]);
+    }
+    for (const [name, values] of this.values) {
+      if (values.some((v) => /\bBTree(?:Map|Set)|\bTree(?:Map|Set)</.test(v))) {
+        this.ordered.add(name);
+        this.hashes.add(name);
+      }
+      if (values.some((v) => /BinaryHeap|PriorityQueue/.test(v))) this.heaps.add(name);
+      if (values.some((v) => HASH_VALUE.test(v))) this.hashes.add(name);
+      if (values.some((v) => HALF.test(v) && !/^\w+\s*\[/.test(v))) this.shrunk.add(name);
+    }
+    // A list filled by a loop that moves two at a time is half as long.
+    for (const m of code.matchAll(/(?:\+= ?2\) ?\{|, ?2 ?\) ?:)([^}]{0,400}?)(?<![\w$])([\w$]+)\.(?:push|append|add)\b/g)) {
+      this.shrunk.add(m[2]);
+    }
+    // Pieces cut at a midpoint are halves too: left = arr[:mid].
+    for (const [name, values] of this.values) {
+      if (values.some((v) => /[[(]/.test(v) && this.mentions(v, this.shrunk))) this.shrunk.add(name);
+    }
+  }
+
+  private add(name: string, value: string, replace = false) {
+    const list = this.values.get(name);
+    if (list && !replace) list.push(value);
+    else this.values.set(name, [value]);
+  }
+
+  valueOf(name: string): string | undefined {
+    return this.values.get(name)?.[0];
+  }
+
+  mentions(text: string, names: Set<string>): boolean {
+    return (text.match(IDENT) ?? []).some((name) => names.has(name));
+  }
+
+  isHash(name: string): boolean {
+    if (this.hashes.has(name)) return true;
+    const value = this.valueOf(name);
+    if (value !== undefined && /^(?:\[|list\s*\(|new Array|new ArrayList|vec!)/.test(value)) return false;
+    return HASH_NAME.test(name);
+  }
+
+  private mutated(name: string): boolean {
+    const v = escape(name);
+    return (
+      new RegExp(`\\b${v}\\s*(?:[-+*/%]=|\\+\\+|--|\\/\\/=|\\[[^\\n\\]]*\\] ?=(?!=))`).test(this.code) ||
+      new RegExp(`\\b${v}\\.(?:append|push|add|insert|extend|unshift|offer|put|emplace|set)\\w*\\s*\\(`).test(this.code) ||
+      new RegExp(`\\b${v} ?= ?append ?\\(`).test(this.code)
+    );
+  }
+
+  /** True when the expression cannot grow with the input. */
+  isConst(expression: string, depth = 0): boolean {
+    const text = expression.trim();
+    if (!text || NUMBER.test(text) || /^(?:""|''|``)$/.test(text)) return true;
+    if (/^[[({][^A-Za-z]*[\])}]$/.test(text)) return true;
+    if (/^\[\s*[[(]/.test(text) && !/ for /.test(text) && !/\blen\b/.test(text)) return true;
+    // min(n, 3) and items[-7:] stay small however large the input is.
+    const smallest = /^(?:Math\.|std::)?min\s*\((.*)\)$/.exec(text);
+    if (smallest && depth < 3) return splitTop(smallest[1]).some((part) => this.isConst(part, depth + 1));
+    if (this.isShortSlice(text)) return true;
+    // A list written out item by item has a fixed length.
+    if (/^\[[^[\]]*\]$/.test(text) && !/\.\.\.| for |:|\*/.test(text)) return true;
+    if (depth > 3 || /[([]/.test(text)) return false;
+    return (text.match(IDENT) ?? []).every((name) => {
+      if (CONST_NAME.test(name)) return true;
+      if (this.snippet || this.params.has(name) || this.mutated(name)) return false;
+      const values = this.values.get(name);
+      return values?.length === 1 && this.isConst(values[0], depth + 1);
+    });
+  }
+
+  /** items[:40], items[-7:], items[i:i + 3] and the JavaScript equivalents. */
+  isShortSlice(text: string): boolean {
+    const m =
+      /\w\]?\[([^[\]\n]*):([^[\]\n:]*)\]$/.exec(text) ??
+      /\.(?:slice|substring|substr)\s*\(\s*([^(),\n]*)(?:,\s*([^(),\n]*))?\)$/.exec(text);
+    if (!m) return false;
+    const from = m[1].trim();
+    const to = (m[2] ?? "").trim();
+    const small = (value: string) => /^\d+$/.test(value) || this.small.has(value);
+    if (/^-\d+$/.test(from)) return true;
+    if (/^0?$/.test(from)) return small(to);
+    const ahead = to.startsWith(from) ? /^\s*\+\s*(\w+)$/.exec(to.slice(from.length))?.[1] : undefined;
+    const behind = to && from.startsWith(to) ? /^\s*-\s*(\w+)$/.exec(from.slice(to.length))?.[1] : undefined;
+    const width = ahead ?? behind;
+    return !!width && small(width);
+  }
+
+  /** Indexing a constant table bounds the index by the table's length. */
+  indexesFixedTable(variable: string, body: string): boolean {
+    const table = new RegExp(`\\b([A-Z][A-Z0-9_]+)\\[ ?${escape(variable)} ?\\]`).exec(body)?.[1];
+    return !!table && /^\[[^[\]]*\]$/.test(this.valueOf(table) ?? "");
+  }
+
+  /** A counter such as int[26] or [0] * 26 never grows. */
+  isFixed(name: string): boolean {
+    const v = escape(name);
+    return (
+      new RegExp(`\\barray<[^;(){}\\n]{1,60}, ?\\d+ ?> ?${v}\\b|\\b(?:int|long|bool|char|double|float|auto) ${v} ?\\[ ?\\d+ ?\\]`).test(this.code) ||
+      /^(?:\[[^[\]]*\] ?\* ?\d+$|new \w+ ?\[ ?\d+ ?\]|(?:new )?Array ?\( ?\d+ ?\)|\[[^;\]]*; ?\d+ ?\]|\[\d+\]\w+)/.test(this.valueOf(name) ?? "")
+    );
+  }
+
+  /** Loop variables that only ever take a few values. */
+  readonly small = new Set<string>();
+
+  /** The input a bound stands for: len(nums), n and nums.length are all "nums". */
+  dimOf(expression: string): string | null {
+    let text = expression
+      .replace(/\.(?:length|size|len|iter|into_iter|chars|rev|enumerate|copied|cloned)\b(?:\(\))?/g, "")
+      .replace(/\b(?:enumerate|reversed|sorted|len|list|int|static_cast<\w+>)\s*\(/g, "(")
+      .replace(/[-+]\s*\d+/g, "")
+      .replace(/[()&\s]/g, "");
+    for (let i = 0; i < 3; i++) {
+      const value = this.valueOf(text);
+      if (!value || !/len|size|length/.test(value)) break;
+      const next = this.stripLength(value);
+      if (next === text) break;
+      text = next;
+    }
+    return /^[\w$]+(?:\[0\])?$/.test(text) && this.params.has(text.replace("[0]", "")) ? text : null;
+  }
+
+  private stripLength(value: string): string {
+    return value
+      .replace(/\.(?:length|size|len)\b(?:\(\))?/g, "")
+      .replace(/\blen\s*\(/g, "(")
+      .replace(/[-+]\s*\d+/g, "")
+      .replace(/[()&\s]/g, "");
+  }
+}
+
+/* ------------------------------ Loops ------------------------------- */
+
+interface Iterations {
+  cost: Cost;
+  /** Variables the loop itself sets on every pass. */
+  sets: string[];
+  /** Expression that limits the loop, when there is one. */
+  bound?: string;
+  /** Variable that is multiplied or divided each pass. */
+  scaled?: string;
+  start?: string;
+  /** Variable used as the step size. */
+  step?: string;
+  /** Loop whose progress carries over between passes of the loop around it. */
+  carries?: boolean;
+  /** Walks the items of a collection rather than a range of numbers. */
+  items?: boolean;
+  /** Loop that empties a queue or stack which its own body refills. */
+  drains?: string;
+  doubt?: string;
+}
+
+const LINKED = /(?:\.|->)\s*(?:next|prev|parent|left|right|as_ref|take)\b/;
+
+function rangeIterations(args: string[], names: Names, sets: string[]): Iterations {
+  const [start, stop] = args.length > 1 ? args : ["0", args[0] ?? ""];
+  const step = args[2];
+  if (/(?:<<\s*[A-Za-z(]|\b2\s*\*\*\s*[A-Za-z(]|pow\s*\(\s*2)/.test(stop)) return { cost: EXP, sets };
+  if (/\*\*\s*(?:0\.5|\(1\s*\/\s*2\))|sqrt/.test(stop)) return { cost: SQRT, sets };
+  const down = step?.startsWith("-");
+  const bound = down ? start : stop;
+  if (names.isConst(bound) && names.isConst(start)) return { cost: ONE, sets };
+  const offset = new RegExp(`^(?:min\\s*\\()?\\s*${start.replace(/[^\w]/g, "\\$&")}\\s*\\+\\s*\\d+\\b`);
+  if (/^[\w$]+$/.test(start) && !NUMBER.test(start) && offset.test(stop)) return { cost: ONE, sets };
+  return {
+    cost: { ...LIN, dim: names.dimOf(bound) },
+    sets,
+    bound: down ? start : /^\d*$/.test(start) ? stop : `${start} ${stop}`,
+    step: step && /^[A-Za-z_]\w*$/.test(step) ? step : undefined,
+  };
+}
+
+function eachIterations(iterable: string, names: Names, sets: string[]): Iterations {
+  const text = iterable.trim();
+  const range = /^\(?\s*range\s*\((.*)\)\s*\)?$/.exec(text.replace(/^(?:reversed|list)\s*\((.*)\)$/, "$1"));
+  if (range) return rangeIterations(splitTop(range[1]), names, sets);
+  if (/\bpermutations\s*\(/.test(text)) return { cost: FACT, sets };
+  if (/\bcombinations\s*\([^,]+,\s*2\s*\)/.test(text)) return { cost: { ...LIN, p: 2 }, sets };
+  const plain = text.replace(/^(?:&\s*(?:mut\s+)?|\*)/, "").replace(/\.(?:iter|into_iter)\(\)$/, "");
+  if (names.isConst(plain)) return { cost: ONE, sets };
+  return { cost: { ...LIN, dim: names.dimOf(plain) }, sets, bound: plain, items: true };
+}
+
+/** How a variable changes inside a loop body. */
+function change(name: string, body: string, names: Names) {
+  const v = escape(name);
+  const has = (pattern: string) => new RegExp(pattern).test(body);
+  const assigned = [...body.matchAll(new RegExp(`(?:^|[^\\w$.])${v} ?=(?!=) ?([^\\n;]{0,120})`, "g"))].map((m) => m[1]);
+  const scaled =
+    has(`\\b${v} ?(?:\\*=|\\/\\/?=|>>>?=|<<=) ?\\w`) ||
+    assigned.some(
+      (value) =>
+        new RegExp(`\\b${v}\\b`).test(value) &&
+        (SHRINK.test(value) || new RegExp(`\\b${v} ?(?:\\*|<<) ?\\d`).test(value)),
+    );
+  const divided = has(`\\b${v} ?, ?\\w+ ?= ?divmod ?\\( ?${v} ?, ?\\d`);
+  const stepped =
+    has(`\\b${v}(?:\\[[^\\n]{0,60}\\])* ?(?:\\+=|-=|\\+\\+|--)`) ||
+    has(`(?:\\+\\+|--)${v}\\b`) ||
+    assigned.some((value) => new RegExp(`\\b${v} ?[-+] ?\\w`).test(value)) ||
+    // "i = j" after j has run ahead.
+    assigned.some((value) => {
+      const ahead = /^([A-Za-z_]\w*)(?: ?\+ ?1)?$/.exec(value.trim())?.[1];
+      return !!ahead && has(`\\b${escape(ahead)} ?(?:\\+= ?1|\\+\\+)`);
+    });
+  const removed =
+    has(`\\b${v}(?:\\[[^\\n]{0,60}\\])*\\.(?:pop\\w*|remove|delete|erase|discard|shift|poll\\w*|dequeue)\\b`) ||
+    has(`\\bheappop ?\\( ?${v}\\b`) ||
+    has(`\\bdel ${v}\\[`) ||
+    has(`\\b${v} ?= ?${v}\\[`);
+  const linked = assigned.some((value) => LINKED.test(value));
+  const toMiddle = assigned.some((value) => names.mentions(value, names.shrunk) || HALF.test(value));
+  return { scaled: scaled || divided, stepped, removed, linked, toMiddle };
+}
+
+function whileIterations(condition: string, body: string, names: Names): Iterations {
+  const forever = /^\(?\s*(?:true|True|1)?\s*\)?$/.test(condition);
+  const text = forever ? body.slice(0, 2000) : condition;
+  const candidates = [...new Set(text.match(IDENT) ?? [])].slice(0, 30);
+  const changes = candidates.map((name) => ({ name, ...change(name, body, names) }));
+
+  const drained = changes.find((c) => c.removed && !names.isHash(c.name));
+  if (drained) {
+    const refilled = REFILLS(drained.name).test(body);
+    return {
+      cost: { ...LIN, dim: null },
+      sets: [],
+      carries: true,
+      drains: refilled ? drained.name : undefined,
+    };
+  }
+  // 1 + 3 + 5 + … reaches n after about √n steps.
+  const speedsUp = changes.some(({ name }) => {
+    const by = new RegExp(`\\b${escape(name)} ?\\+= ?([A-Za-z_]\\w*)\\b`).exec(body)?.[1];
+    return !!by && by !== name && new RegExp(`\\b${escape(by)} ?(?:\\+= ?\\d|\\+\\+)`).test(body);
+  });
+  if (speedsUp && !forever && /^[^&|]*</.test(condition)) return { cost: SQRT, sets: [] };
+  const squared = /\b(\w+) ?\* ?\1 ?<=? ?\w/.test(condition);
+  if (squared && changes.some((c) => c.stepped)) return { cost: SQRT, sets: [] };
+  if (changes.filter((c) => c.toMiddle).length >= 1 && /mid|HALF/i.test(body) === false) {
+    const middle = changes.find((c) => c.toMiddle && !c.stepped);
+    if (middle) return { cost: LOG, sets: [], scaled: middle.name };
+  }
+  if (changes.some((c) => c.toMiddle)) return { cost: LOG, sets: [] };
+  const scaled = changes.find((c) => c.scaled);
+  if (scaled) return { cost: LOG, sets: [], scaled: scaled.name };
+  // Euclid's algorithm: the remainder is assigned back, not just tested.
+  const isEuclid = (name: string) =>
+    new RegExp(`=(?!=)[^\\n;=]*% ?${escape(name)}\\b`).test(body) &&
+    new RegExp(`(?:^|[^\\w$.])${escape(name)}(?: ?, ?\\w+)* ?=(?!=)`).test(body);
+  if (candidates.some(isEuclid)) {
+    return { cost: LOG, sets: [] };
+  }
+  if (changes.some((c) => c.stepped || c.removed || c.linked)) {
+    return {
+      cost: { ...LIN, dim: forever ? null : names.dimOf(condition.split(/<=?|>=?|!=/).pop() ?? "") },
+      sets: [],
+      carries: true,
+      bound: condition,
+      doubt: forever ? "a loop with no visible end condition" : undefined,
+    };
+  }
+  return { cost: LIN, sets: [], doubt: "a while loop whose progress I could not follow" };
+}
+
+function countedIterations(header: string, body: string, names: Names): Iterations {
+  const [init = "", condition = "", update = ""] = header.split(";");
+  const variable = /([A-Za-z_$][\w$]*)\s*:?=/.exec(init)?.[1];
+  if (!variable) return whileIterations(condition, `${update}\n${body}`, names);
+  const v = escape(variable);
+  const start = init.slice(init.indexOf("=") + 1).split(",")[0].trim();
+  const sets = [variable];
+  const how = change(variable, update || body, names);
+  if (how.scaled) return { cost: LOG, sets, scaled: variable, bound: condition, start };
+  if (how.linked) return { cost: LIN, sets };
+  if (new RegExp(`\\b${v} ?\\* ?${v} ?<|sqrt`).test(condition)) return { cost: SQRT, sets };
+  if (/<<\s*[A-Za-z(]/.test(condition)) return { cost: EXP, sets };
+  const step = new RegExp(`\\b${v} ?\\+= ?([A-Za-z_]\\w*)`).exec(update)?.[1];
+  const down = /--|-=/.test(update);
+  const limit = down
+    ? start
+    : condition
+        .split(/&&|\|\|/)[0]
+        .replace(new RegExp(`\\b${v}\\b`), "")
+        .replace(/[<>=!]+/g, " ")
+        .trim();
+  const offset = new RegExp(`(?:^|min ?\\( ?)${start.replace(/[^\w]/g, "\\$&")} ?\\+ ?\\d+\\b`);
+  if (/^[A-Za-z_]\w*$/.test(start) && offset.test(limit)) return { cost: ONE, sets };
+  if (names.isConst(limit) && names.isConst(start)) return { cost: ONE, sets };
+  const width = /^[A-Za-z_]\w*$/.test(start)
+    ? new RegExp(`> ?=? ?${escape(start)} ?- ?(\\w+)`).exec(condition)?.[1]
+    : undefined;
+  if (down && width && names.isConst(width)) return { cost: ONE, sets };
+  return {
+    cost: { ...LIN, dim: names.dimOf(limit) },
+    sets,
+    bound: down || /^\d*$/.test(start) ? limit : `${start} ${limit}`,
+    step: step && !names.isConst(step) ? step : undefined,
+  };
+}
+
+const REFILLS = (name: string) => {
+  const q = escape(name);
+  return new RegExp(
+    `\\b${q}\\.(?:append\\w*|push\\w*|add\\w*|offer\\w*|extend|enqueue)\\b|heappush ?\\( ?${q}\\b|\\b${q} ?= ?append ?\\( ?${q}\\b|\\b${q} ?\\+= ?\\[`,
+  );
+};
+
+function iterationsOf(loop: Loop, names: Names, language: string): Iterations {
+  const it = headerIterations(loop, names, language);
+  if (it.sets.some((v) => names.indexesFixedTable(v, loop.body.text))) return { cost: ONE, sets: it.sets };
+  if (it.drains || it.cost.p === 0) return it;
+  // A queue walked by index or by iterator while the body adds to it.
+  const live =
+    /<\s*(?:len\s*\(\s*(\w+)\s*\)|(?:\(int\)\s*)?(\w+)\.(?:length|size|len)\b)/.exec(loop.header) ??
+    /^for .+ (?:in|of) (\w+)\)?$/.exec(loop.header);
+  const queue = live?.[1] ?? live?.[2];
+  return queue && REFILLS(queue).test(loop.body.text)
+    ? { ...it, cost: { ...LIN, dim: null }, carries: true, drains: queue }
+    : it;
+}
+
+function headerIterations(loop: Loop, names: Names, language: string): Iterations {
+  const { header } = loop;
+  const body = loop.body.text;
+  if (/^\s*return\b/.test(body)) return { cost: ONE, sets: [] };
+  if (header.startsWith("fold ")) return eachIterations(header.slice(5), names, []);
+  if (header.startsWith("each ")) {
+    const item = /^\s*\(?\s*([A-Za-z_$][\w$]*)[^=\n]{0,80}=>/.exec(body)?.[1];
+    return eachIterations(header.slice(5), names, item ? [item] : []);
+  }
+
+  if (language === "python") {
+    const each = /^(?:async )?for (.+?) in (.*)$/.exec(header);
+    if (each) return eachIterations(each[2], names, each[1].match(IDENT) ?? []);
+    return whileIterations(header.replace(/^while\s*/, ""), body, names);
+  }
+  if (language === "rust") {
+    const each = /^for (.+?) in (.*)$/.exec(header);
+    if (each) {
+      const sets = each[1].match(IDENT) ?? [];
+      const step = /\.step_by\((.*)\)$/.exec(each[2])?.[1];
+      const plain = each[2].replace(/\.step_by\(.*\)$/, "").replace(/^\((.*)\)(?:\.rev\(\))?$/, "$1");
+      const range = /^(.*?)\.\.=?(.*)$/.exec(plain);
+      if (range) {
+        return rangeIterations([range[1].replace(/^\((.*)\)$/, "$1"), range[2], ...(step ? [step] : [])], names, sets);
+      }
+      return eachIterations(plain, names, sets);
+    }
+    return whileIterations(header.replace(/^(?:while(?: let [^=]+=)?|loop)\s*/, ""), `${header}\n${body}`, names);
+  }
+  if (language === "go") {
+    const text = header.replace(/^for\s*/, "");
+    const each = /^(?:(.*?):?= )?range (.*)$/.exec(text);
+    if (each) return eachIterations(each[2], names, each[1]?.match(IDENT) ?? []);
+    if (text.includes(";")) return countedIterations(text, body, names);
+    return whileIterations(text, body, names);
+  }
+  const inside = header.replace(/^\w+\s*\(/, "").replace(/\)$/, "");
+  if (header.startsWith("while")) return whileIterations(inside, body, names);
+  if (inside.includes(";")) return countedIterations(inside, body, names);
+  const each = /^(.*?)(?: of | in |\s*:\s*)(.*)$/.exec(inside);
+  if (each) {
+    const variable = each[1].match(IDENT) ?? [];
+    return eachIterations(each[2], names, variable.slice(-1));
+  }
+  return { cost: LIN, sets: [], doubt: "a loop header I could not read" };
+}
+
+/* ----------------------- Costs hidden in calls ---------------------- */
+
+interface Hidden {
+  cost: Cost;
+  /** The first capture is what gets scanned or copied, when the pattern has one. */
+  pattern: RegExp;
+  note: string;
+  allocates?: boolean;
+  /** Free on sets and maps. */
+  lookup?: boolean;
+  only?: RegExp;
+}
+
+const PY = /^python$/;
+const JS = /^(?:java|type)script$/;
+
+const HIDDEN: Hidden[] = [
+  { cost: { ...LIN, p: 2 }, pattern: /\bcombinations\s*\(\s*(\w+)\s*,\s*2\s*\)/, note: "There are about n²/2 pairs.", allocates: true, only: PY },
+  { cost: FACT, pattern: /\bpermutations\s*\(\s*(\w+)\s*\)/, note: "There are n! orders.", only: PY },
+  { cost: { ...LIN, p: 2 }, pattern: /\bsum\s*\(\s*(\w+)\s*,\s*\[\s*\]\s*\)/, note: "Adding lists with sum copies the result each time.", allocates: true, only: PY },
+  { cost: NLOGN, pattern: /\bsorted\s*\(\s*([\w.]*)/, note: "Sorting costs O(n log n).", allocates: true },
+  {
+    cost: NLOGN,
+    pattern: /(?:(?<![\w$])([\w$]+)(?:\([^()\n]*\))?)?\.(?:sort\w*|toSorted)\s*\(|\b(?:Arrays|Collections)\.sort\s*\(\s*(\w*)|\bsort\.\w+\s*\(\s*(\w*)|\b(?:std::)?(?:stable_)?q?sort\s*\(\s*(\w*)/,
+    note: "Sorting costs O(n log n).",
+  },
+  { cost: LIN, pattern: /\b(?:sum|min|max|any|all)\s*\(\s*([\w.]+(?:\[[^\]\n]*\])?)\s*\)/, note: "sum, min or max on a list reads every item.", only: PY },
+  { cost: LIN, pattern: /\b(?:not )?in ([A-Za-z_][\w.]*)(?!\s*[\w([.])/, note: "Checking whether a value is in a list can scan the whole list.", lookup: true, only: PY },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:index|count|remove)\s*\(\s*[^)\s]/, note: "index, count and remove scan the list.", lookup: true, only: PY },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:pop\(0\)|insert\s*\(\s*0\b)/, note: "Changing the front of a list shifts every other item.", only: PY },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\[[^[\]\n]*:[^[\]\n]*\]/, note: "Slicing copies the items.", allocates: true, only: PY },
+  { cost: LIN, pattern: /\b(?:set|list|dict|tuple|Counter|deque|reversed|str)\s*\(\s*([A-Za-z_][\w.]*)\s*\)/, note: "Building a collection from another reads every item.", allocates: true, only: PY },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:copy|split)\s*\(|\.join\s*\(\s*([\w$]*)|(?<![\w$])([\w$]+)\.extend\s*\(/, note: "Copying or joining touches every item.", allocates: true, only: PY },
+  { cost: LIN, pattern: /(?:^|[^\w\])])\[[^[\]\n]*\]\s*\*\s*\(?\s*([A-Za-z_][\w.]*(?:\([^()\n]*\))?)/, note: "A table as long as the input is created.", allocates: true, only: PY },
+  { cost: LIN, pattern: /\bheapify\s*\(\s*(\w*)/, note: "Building a heap costs O(n)." },
+  { cost: LOG, pattern: /\bheap(?:push|pop|replace|pushpop)\s*\(|\bbisect\w*\s*\(|\bbinary_search\s*\(|\b(?:lower|upper)_bound\s*\(/, note: "Each heap operation or binary search costs O(log n)." },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:includes|indexOf|lastIndexOf)\s*\(/, note: "includes and indexOf can scan the whole array.", lookup: true, only: JS },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:slice|concat|join|split|toReversed)\s*\(|\bArray\.from\s*\(\s*([\w$]*)|\bObject\.(?:keys|values|entries)\s*\(\s*([\w$]*)|[[{]\s*\.\.\.([\w$]+)|new (?:Set|Map|Array)(?:<[^()\n]*>)?\s*\(\s*([A-Za-z_$][\w$]*)/, note: "Copying or converting touches every item.", allocates: true, only: JS },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:reverse|splice|unshift|fill)\s*\(|Math\.(?:max|min)\s*\(\s*\.\.\.([\w$]+)/, note: "This call touches every item.", only: JS },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:contains|indexOf)\s*\(/, note: "contains can scan the whole list.", lookup: true, only: /^(?:java|rust)$/ },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:remove|insert)\s*\(/, note: "Removing or inserting in the middle shifts the items after it.", lookup: true, only: /^rust$/ },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:remove|add)\s*\(\s*0\b/, note: "Changing the front of a list shifts every other item.", lookup: true, only: /^java$/ },
+  { cost: LIN, pattern: /\bArrays\.(?:copyOf\w*|fill|stream|asList)\s*\(\s*(\w*)|\.(?:toCharArray|substring|toArray)\s*\(|new (?:\w+\.)*(?:Array|Linked)List<[^()\n]*>\s*\(\s*([A-Za-z_]\w*)/, note: "Copying touches every item.", allocates: true, only: /^java$/ },
+  { cost: LIN, pattern: /\b(?:std::(?:ranges::)?(?:find|count|copy|fill|equal)|(?:std::)?(?:accumulate|(?:max|min)_element|reverse|(?:any|all|none)_of|(?:find|count|copy|remove)_if|iota|unique|transform|for_each))\s*\(\s*(?:(\w+)\.begin)?/, note: "This library call reads every item.", only: /^cpp$/ },
+  { cost: LIN, pattern: /\.substr\s*\(|vector<[^;\n]{1,60}>\s+\w+\s*\(\s*([A-Za-z_][\w.]*)|\bstring \w+\s*\(\s*([A-Za-z_]\w*)/, note: "A table or copy as long as the input is created.", allocates: true, only: /^cpp$/ },
+  { cost: LIN, pattern: /new \w+\[\s*([A-Za-z_][\w.]*)/, note: "A table as long as the input is created.", allocates: true, only: /^(?:java|cpp)$/ },
+  { cost: LIN, pattern: /\bmake\s*\(\s*\[\][^,\n]*,(?: ?0 ?,)? ?([^)\n]*)|\bcopy\s*\(|\bstrings\.\w+\s*\(\s*(\w*)|\[\](?:rune|byte)\s*\(/, note: "A table or copy as long as the input is created.", allocates: true, only: /^go$/ },
+  { cost: LIN, pattern: /(?<![\w$])([\w$]+)\.(?:iter|chars|bytes|into_iter)\(\)(?:\.\w+\(\))*\.(?:sum|product|max|min|count|rev|last)\b/, note: "This iterator reads every item.", only: /^rust$/ },
+  { cost: LIN, pattern: /\bvec!\s*\[[^\n;]*;\s*([^\]\n]*)|\.(?:to_vec|clone|collect(?:::<[^()\n]*>)?|to_string|to_owned)\s*\(\)|Vec::with_capacity\s*\(/, note: "A table or copy as long as the input is created.", allocates: true, only: /^rust$/ },
+];
+
+/** Two-dimensional tables; the captures are the two lengths. */
+const TABLES = [
+  /new \w+\[\s*([A-Za-z_][^\]\n]*)\]\s*\[\s*([A-Za-z_][^\]\n]*)\]/,
+  /vector<(?:std::)?vector<[^;\n]*?>>\s*\w+\s*\(\s*([^,;\n]*),[^;\n]*?vector<[^>\n]*>\s*\(\s*([^,;\n)]*)/,
+  /vec!\s*\[\s*vec!\s*\[[^;\n]*;\s*([^\]\n]*)\]\s*;\s*([^\]\n]*)\]/,
+];
+
+/** Size of a table whose rows have the given length. */
+function nest(rows: Cost, columns: Cost, items = false): Cost {
+  const different = items || (!!rows.dim && !!columns.dim && rows.dim !== columns.dim);
+  return { ...mul(rows, columns), l: 0, mixed: rows.mixed || columns.mixed || different };
+}
+
+/* ----------------------------- Estimator ---------------------------- */
+
+const VISITED = /\b\w*(?:visited|seen|explored|dist(?:ance)?s?|indegree|in_degree|color)\w*\b/i;
+/** Without distances, which exhaustive searches also carry. */
+const VISITED_NAME = /\b\w*(?:visited|seen|explored|color)\w*\b/i;
+const NEIGHBOURS = /\b\w*(?:graph|adj|neighbo|edges)\w*\b/i;
+const UNDO = /\.(?:pop\w*|remove|delete|erase|truncate)\s*\(|= ?(?:false|False)\b|\bswap\b/;
+const GROWS =
+  /(?<![\w$])([\w$]+)(?:\[[^\n]{0,40}?\])?\.(?:append\w*|push\w*|add\w*|insert|put|set|offer\w*|extend|emplace\w*|entry)\s*\(|(?<![\w$])([\w$]+) ?= ?append ?\(|heappush ?\( ?(\w+)|(?<![\w$])([\w$]+)\[[^\n;=]{1,60}\] ?(?:\+\+|\+?= ?(?!=))/g;
+const KNOWN_CALLS =
+  /^(?:print|len|range|int|str|float|bool|list|dict|set|tuple|sum|min|max|abs|any|all|ord|chr|sorted|reversed|enumerate|zip|map|filter|isinstance|round|pow|divmod|deque|defaultdict|Counter|heappush|heappop|heapify|heapreplace|heappushpop|lru_cache|cache|bisect\w*|gcd|sqrt|super|type|next|iter|hash|id|input|parseInt|parseFloat|Number|String|Boolean|Array|Math|Symbol|BigInt|isNaN|Error|append|make|copy|delete|cap|panic|new|string|rune|byte|swap|move|gets?|puts|scanf|getline|static|typeid|decltype|require|resolve|reject|setTimeout|clearTimeout|setInterval|clearInterval|fetch|structuredClone|requestAnimationFrame|setState|expect|isFinite|clear|close|recover|complex|real|imag|fmax|fmin|fabs|floor|ceil|log\w*|exp|sin|cos|tan|hypot|isalpha|isdigit|isalnum|isspace|tolower|toupper|stoi|stol|chars|unwrap|sizeof|static_cast|vector|pair|make_pair|sort|stable_sort|reverse|accumulate|max_element|min_element|lower_bound|upper_bound|to_string|printf|cout|Some|Ok|Err|None|Box|Vec|println|assert|format|vec|drop|float64|int64|int32|u\d+|i\d+|usize|if|for|while|switch|return|catch|function|func|and|or|not|in|is|else|elif|match|with|lambda|yield|await|typeof|throw|raise|except|def|class|case|print\w*)$/;
+
+interface RegionCost {
+  /** Cost of one pass. */
+  each: Cost;
+  /** Cost shared by all passes of the loop around it. */
+  shared: Cost;
+}
+
+/** Functions followed into each other before giving up, which bounds the stack. */
+const MAX_CALL_DEPTH = 100;
+
+/** Passes of a loop over a written-out list or a small range; 0 when unknown. */
+function fixedPasses(header: string): number {
+  const range = /range\( ?(\d+) ?\)|< ?(\d+) ?;|0\.\.(\d+)$/.exec(header);
+  if (range) return Number(range[1] ?? range[2] ?? range[3]);
+  const list = / (?:in|of) ?[[(](.*)[\])]\)?$/.exec(header)?.[1];
+  return list ? splitTop(list).length : 0;
+}
+
+class Estimator {
+  readonly notes = new Set<string>();
+  readonly doubts = new Set<string>();
+  private done = new Map<Fn, Cost>();
+  private active = new Set<Fn>();
+  private memoryOf = new Map<Fn, Cost>();
+  private byName = new Map<string, Fn>();
+  /** Searches that mark what they visit: all calls together cost one full pass. */
+  private marking = new Set<Fn>();
+  private memory: Cost = ONE;
+
+  constructor(
+    private fns: Fn[],
+    private names: Names,
+    private language: string,
+  ) {
+    for (const fn of fns) this.byName.set(fn.name, fn);
+  }
+
+  get space() {
+    return this.memory;
+  }
+
+  private allocate(cost: Cost) {
+    this.memory = maxCost(this.memory, cost);
+  }
+
+  /** Cost of the calls and operators on a line that hide a loop. */
+  private hidden(own: string, around: Cost, sets: Set<string>): Cost {
+    let total: Cost = ONE;
+    for (const item of HIDDEN) {
+      if (item.only && !item.only.test(this.language)) continue;
+      const m = item.pattern.exec(own);
+      if (!m) continue;
+      const operand = m.slice(1).find((part) => part) ?? "";
+      const name = operand.match(IDENT)?.[0] ?? "";
+      if (item.lookup && name && this.names.isHash(name)) continue;
+      if (operand && this.names.isConst(operand)) continue;
+      const call = own.slice(m.index).match(/^[\w$]+(?:\[[^[\]\n]*\])*(?:\[[^[\]\n]*\]|\.\w+\s*\([^()\n]*\))/)?.[0];
+      if (call && item.allocates && this.names.isShortSlice(call)) continue;
+      if (sets.has(name) && around.p > 0) {
+        // Work on one item of the input, whose own size we do not know.
+        this.doubts.add(`work on "${name}" depends on how long each item is`);
+        continue;
+      }
+      const size = this.sizes.get(name);
+      if (size && (size.p === 0 || size.p > 1)) {
+        total = maxCost(total, item.cost.l && size.p ? mul(size, LOG) : size);
+        if (item.allocates) this.allocate(size);
+        this.notes.add(item.note);
+        continue;
+      }
+      const dim = this.names.dimOf(operand);
+      total = maxCost(total, item.cost.p === 1 && item.cost.l === 0 ? { ...LIN, dim } : item.cost);
+      this.notes.add(item.note);
+      if (item.lookup && this.names.params.has(name)) {
+        this.doubts.add(`"${name}" is treated as a list; if it is a set or map, that check is much cheaper`);
+      }
+      if (item.allocates) {
+        const made: Cost = { p: Math.max(item.cost.p, 1), l: 0, x: 0, dim };
+        this.allocate(this.table ? nest(this.table, made) : made);
+      }
+    }
+    for (const pattern of TABLES) {
+      const m = pattern.exec(own);
+      if (!m || this.names.isConst(m[1]) || this.names.isConst(m[2])) continue;
+      const table = nest(
+        { ...LIN, dim: this.names.dimOf(m[1]) },
+        { ...LIN, dim: this.names.dimOf(m[2]) },
+      );
+      total = maxCost(total, table);
+      this.allocate(table);
+    }
+    for (const tree of this.names.ordered) {
+      if (new RegExp(`\\b${escape(tree)}(?:\\.\\w+\\(|\\[)`).test(own)) {
+        total = maxCost(total, LOG);
+        this.notes.add("Each operation on a sorted map or set costs O(log n).");
+      }
+    }
+    if (around.p > 0 && /^(?:java|go)$/.test(this.language) && this.builtString(own)) {
+      total = maxCost(total, LIN);
+      this.notes.add("Adding to a string copies it each time. A string builder avoids that.");
+    }
+    for (const list of this.names.linkedLists) {
+      if (new RegExp(`\\b${escape(list)}\\.get\\(`).test(own)) {
+        total = maxCost(total, LIN);
+        this.notes.add("get(i) on a linked list walks there from one end.");
+      }
+    }
+    for (const heap of this.names.heaps) {
+      if (new RegExp(`\\b${escape(heap)}\\.(?:push|pop|poll|offer|add|remove)\\b`).test(own)) {
+        total = maxCost(total, LOG);
+        this.notes.add("Each heap operation costs O(log n).");
+      }
+    }
+    return total;
+  }
+
+  private builtString(own: string): boolean {
+    return [...own.matchAll(/\b(\w+) ?(?:\+= ?|= ?\1 ?\+ ?)\S/g)].some((m) =>
+      /^(?:""|''|``)$/.test(this.names.valueOf(m[1]) ?? ""),
+    );
+  }
+
+  /** How large each local collection gets. */
+  private sizes = new Map<string, Cost>();
+  /** Size of the collection a comprehension or .map is building right now. */
+  private table: Cost | null = null;
+  private draining = 0;
+  /** Lists stored per key, as in an adjacency list. */
+  private nested = false;
+
+  /** Loops around the current line, outermost first. */
+  private frames: { cost: Cost; own: string }[] = [];
+
+  /** Items a collection reaches before the loop that creates it starts over. */
+  private grownTo(name: string): Cost {
+    const created = new RegExp(`(?:^|[^\\w$.])${escape(name)} ?(?::[^=\\n]{1,40})?:?= ?(?:\\[|\\{|new\\b|list|set|dict|deque|Vec|vec|String|""|'')|> ?${escape(name)} ?[;({]`);
+    let size: Cost = ONE;
+    for (let i = this.frames.length - 1; i >= 0; i--) {
+      if (created.test(this.frames[i].own)) break;
+      size = isOne(size) ? this.frames[i].cost : nest(this.frames[i].cost, size);
+    }
+    return size;
+  }
+
+  private growth(own: string) {
+    for (const m of own.matchAll(GROWS)) {
+      const name = m[1] ?? m[2] ?? m[3] ?? m[4];
+      if (this.names.isFixed(name) || (m[4] && !this.names.isHash(name))) continue;
+      if (this.names.params.has(name) && !m[4]) continue;
+      const keyed = this.names.isHash(name);
+      const around = this.grownTo(name);
+      const items: Cost = around.p === 0 ? around : { ...around, l: 0, graph: false };
+      const added = /^\s*([A-Za-z_$][\w$]*)\s*\)/.exec(own.slice((m.index ?? 0) + m[0].length))?.[1];
+      const made = added ? (this.names.valueOf(added) ?? "") : "";
+      const isRow =
+        (/^\[[^[\]]*\] ?\* ?\(?[A-Za-z]/.test(made) || /^\w+\[[^\]]*:[^\]]*\]$/.test(made)) &&
+        !this.names.isConst(made);
+      const each =
+        added && !this.draining ? (this.sizes.get(added) ?? (isRow ? LIN : undefined)) : undefined;
+      const size = each && each.p > 0 && items.p > 0 ? nest(items, each) : items;
+      this.sizes.set(name, maxCost(this.sizes.get(name) ?? ONE, size));
+      if (/\]\.\w+ ?\($/.test(m[0])) this.nested = true;
+      if (isOne(around)) continue;
+      this.allocate(around.p > 0 && (keyed || this.draining) ? LIN : size);
+    }
+    if (this.frames.some((frame) => frame.cost.p > 0) && this.builtString(own)) this.allocate(LIN);
+  }
+
+  private whole = "";
+
+  private calls(own: string, self: Fn | null, around: Cost): Cost {
+    let total: Cost = ONE;
+    for (const m of own.matchAll(/(?<![\w$])([A-Za-z_$][\w$]*)\s*\(/g)) {
+      if (own[(m.index ?? 0) - 1] === ".") continue;
+      const name = m[1];
+      const target = this.byName.get(name);
+      if (target && target !== self) {
+        const cost = this.fn(target);
+        this.allocate(this.memoryOf.get(target) ?? ONE);
+        const freshMarks = /\b\w*(?:visited|seen)\w*\s*:?=|\bset\s*\(\s*\)|new (?:Hash)?Set/.test(own);
+        if (around.p > 0 && this.marking.has(target) && !freshMarks) continue;
+        total = maxCost(total, cost);
+      } else if (
+        !target &&
+        around.p > 0 &&
+        !KNOWN_CALLS.test(name) &&
+        !this.names.params.has(name) &&
+        /^[a-z]/.test(name) &&
+        // "vector<int> row(n)" declares a variable.
+        !(this.language === "cpp" && /[\w>&*]\s+$/.test(own.slice(0, m.index).replace(/\breturn\s+$/, "")))
+      ) {
+        this.doubts.add(`${name}() is not in the code, so its cost is unknown`);
+      }
+    }
+    if (/(?:self|this)\.(\w+)\s*\(/.test(own)) {
+      for (const m of own.matchAll(/(?:self|this)\.(\w+)\s*\(/g)) {
+        const target = this.byName.get(m[1]);
+        if (target && target !== self) total = maxCost(total, this.fn(target));
+      }
+    }
+    return total;
+  }
+
+  private region(region: Region, self: Fn | null, around: Cost, sets: Set<string>, outer: Region | null): RegionCost {
+    let each: Cost = ONE;
+    let shared: Cost = ONE;
+    for (const loop of region.loops) {
+      const result = this.loop(loop, self, around, sets, outer ? region : null);
+      each = maxCost(each, result.each);
+      shared = maxCost(shared, result.shared);
+    }
+    this.growth(region.own);
+    each = maxCost(each, this.hidden(region.own, around, sets), this.calls(region.own, self, around));
+    return { each, shared };
+  }
+
+  /** `within` is the body of the loop around this one, if any. */
+  private loop(loop: Loop, self: Fn | null, around: Cost, sets: Set<string>, within: Region | null): RegionCost {
+    const it = iterationsOf(loop, this.names, this.language);
+    if (it.doubt) this.doubts.add(it.doubt);
+    const innerSets = new Set([...sets, ...it.sets]);
+    const inside = mul(around, it.cost);
+    if (around.p > 0 && this.doubles(loop)) {
+      this.notes.add("The collection doubles on every pass of the outer loop.");
+      this.allocate(EXP);
+      return { each: EXP, shared: ONE };
+    }
+
+    if (it.drains) {
+      const cost = this.drain(loop, it.drains, self, inside, innerSets);
+      return within ? { each: ONE, shared: cost } : { each: cost, shared: ONE };
+    }
+
+    const outerTable = this.table;
+    // A list kept in a variable is thrown away after each pass, not stored in the result.
+    const before = within?.text.slice(0, Math.max(0, within.text.indexOf(loop.raw))) ?? "";
+    const table = /[^=!<>]=\s*[\w$.()[\]]*$/.test(before) ? null : outerTable;
+    if (loop.allocates && !isOne(it.cost)) {
+      this.table = table ? nest(table, it.cost, it.items) : it.cost;
+      this.allocate(this.table);
+    }
+    if (isOne(it.cost)) it.sets.forEach((name) => this.names.small.add(name));
+    // Pages of a list: n / size passes over size items each.
+    if (it.step) this.names.small.add(it.step);
+    this.frames.push({ cost: it.cost, own: loop.body.own });
+    const inner = this.region(loop.body, self, inside, innerSets, loop.body);
+    this.frames.pop();
+    this.table = outerTable;
+    const total = this.combine(loop, it, inner);
+
+    if (within && it.carries && this.startsOfRunsOnly(loop, within)) {
+      this.notes.add("Only the first item of each run is followed, so every item is counted once.");
+      return { each: ONE, shared: total };
+    }
+    if (within && it.carries && this.progressCarriesOver(loop, within)) {
+      this.notes.add(
+        "The inner while loop never starts over, so its steps add up to at most n in total.",
+      );
+      return { each: ONE, shared: total };
+    }
+    return { each: total, shared: ONE };
+  }
+
+  private combine(loop: Loop, it: Iterations, inner: RegionCost): Cost {
+    if (isOne(it.cost)) {
+      if (loop.header.startsWith("each ") || it.sets.length) {
+        this.notes.add("A loop with a fixed number of passes does not change the growth.");
+      }
+      return maxCost(inner.each, inner.shared);
+    }
+    const innerLoops = loop.body.loops.map((child) => iterationsOf(child, this.names, this.language));
+
+    // 1 + 2 + 4 + … + n is less than 2n, so the log factor disappears.
+    if (it.scaled && inner.each.p >= 1) {
+      const onlyScaled = innerLoops.every((child) => {
+        const used = (child.bound ?? "").match(IDENT) ?? [];
+        return child.cost.p === 0 || (used.length > 0 && used.every((name) => name === it.scaled));
+      });
+      if (innerLoops.length && onlyScaled) {
+        this.notes.add("The inner loop doubles or halves each time, and those sizes add up to less than 2n.");
+        return maxCost(inner.each, inner.shared);
+      }
+    }
+    // log(n/1) + log(n/2) + … + log(n/n) adds up to about n.
+    if (it.cost.p === 1 && inner.each.p === 0 && inner.each.l === 1 && innerLoops.some((child) => child.start && it.sets.includes(child.start))) {
+      this.notes.add("The inner loop gets shorter as the outer one moves on, and those lengths add up to about n.");
+      return maxCost(it.cost, inner.shared);
+    }
+    // n/2 + n/3 + n/5 + … as in the sieve of Eratosthenes.
+    if (innerLoops.some((child) => child.step && it.sets.includes(child.step))) {
+      this.notes.add("The inner loop takes bigger steps each time, so its total is far below n².");
+      return { p: 1, l: /\bif\b/.test(loop.body.own) || it.cost.p < 1 ? 0.5 : 1, x: 0 };
+    }
+
+    const cost = mul(it.cost, inner.each);
+    const a = it.cost.dim;
+    const b = inner.each.dim;
+    const ofItem = innerLoops.some((child) => {
+      const bound = (child.bound ?? "").replace(/^(?:enumerate|reversed|sorted|list)\s*\((.*)\)$/, "$1");
+      return it.sets.some(
+        (v) => (child.items && bound === v) || new RegExp(`\\w\\[ ?${escape(v)} ?\\]`).test(bound),
+      );
+    });
+    const different =
+      it.cost.p === 1 && inner.each.p === 1 && ((!!a && !!b && a !== b) || ofItem);
+    return maxCost({ ...cost, mixed: cost.mixed || different }, inner.shared, it.cost);
+  }
+
+  /** Adding to a list while looping over a copy of that same list. */
+  private doubles(loop: Loop): boolean {
+    const copied = /range\(\s*len\(\s*(\w+)\s*\)\s*\)|\blist\(\s*(\w+)\s*\)|\b(\w+)\[:\]|\.\.\.(\w+)\]/.exec(loop.header);
+    const name = copied?.slice(1).find((part) => part);
+    if (name) {
+      const empties = change(name, loop.body.text, this.names).removed;
+      return !empties && REFILLS(name).test(loop.body.text);
+    }
+    const source = / in (\w+)$/.exec(loop.header)?.[1];
+    return (
+      !!source &&
+      !!loop.allocates &&
+      new RegExp(`\\b${escape(source)} ?(?:\\+= ?|= ?${escape(source)} ?\\+ ?|\\.extend ?\\()[[(]`).test(this.whole)
+    );
+  }
+
+  /** Longest-run pattern: skip x when x - 1 is in the set, then count upwards. */
+  private startsOfRunsOnly(loop: Loop, within: Region): boolean {
+    const membership = /\b(?:in|has|contains|containsKey|count|find)\b/;
+    return (
+      membership.test(loop.header) &&
+      this.names.mentions(loop.header, new Set((loop.header.match(IDENT) ?? []).filter((n) => this.names.isHash(n)))) &&
+      /\bif\b[^\n]*- ?1/.test(within.own) &&
+      membership.test(within.own)
+    );
+  }
+
+  /** True when nothing around the loop resets the variables that drive it. */
+  private progressCarriesOver(loop: Loop, within: Region): boolean {
+    const outside = within.text.replace(loop.raw, "\n");
+    const condition = loop.header.replace(/^\w+/, "").split(/&&|\|\|| and | or /).join(" ");
+    const drivers = [...new Set(condition.match(IDENT) ?? [])].filter((name) => {
+      const how = change(name, loop.body.text, this.names);
+      return how.stepped || how.removed || how.linked;
+    });
+    if (!drivers.length || outside === within.text) return false;
+    return drivers.every((name) => {
+      const v = escape(name);
+      const assigned = [
+        ...outside.matchAll(new RegExp(`(?:^|[^\\w$.])${v} ?:?=(?!=) ?([^\\n;]{0,80})`, "g")),
+      ].some((m) => {
+        if (new RegExp(`\\b${v}\\b`).test(m[1])) return false;
+        // "j = i … i = j": the outer loop jumps to where the inner one stopped.
+        const from = /^([A-Za-z_]\w*)(?: ?\+ ?1)?$/.exec(m[1].trim())?.[1];
+        return !from || !new RegExp(`(?:^|[^\\w$.])${escape(from)} ?= ?${v}\\b(?! ?-)`).test(outside);
+      });
+      const inTuple = new RegExp(`(?:^|\\n)\\s*(?:\\w+, ?)*${v}(?:, ?\\w+)+ ?:?= |(?:^|\\n)\\s*(?:\\w+, ?)+${v} ?:?= `).test(outside);
+      return !assigned && !inTuple;
+    });
+  }
+
+  /** while queue: take one, look at its neighbours, add new ones. */
+  private drain(loop: Loop, queue: string, self: Fn | null, inside: Cost, sets: Set<string>): Cost {
+    const text = loop.body.text;
+    this.draining++;
+    this.frames.push({ cost: LIN, own: loop.body.own });
+    const inner = this.region(loop.body, self, inside, sets, loop.body);
+    this.frames.pop();
+    this.draining--;
+    const flat = (r: Region): Loop[] => r.loops.flatMap((child) => [child, ...flat(child.body)]);
+    const loops = flat(loop.body);
+    const heap =
+      this.names.heaps.has(queue) || new RegExp(`heappop ?\\( ?${escape(queue)}\\b`).test(text);
+    this.allocate(LIN);
+    if (/\bchildren\b|(?:\.|->)(?:left|right)\b/.test(text)) {
+      this.notes.add("Each tree node is added and removed once.");
+      return LIN;
+    }
+    const varied = loops.filter((child) => iterationsOf(child, this.names, this.language).cost.p > 0);
+    const overLevel = (child: Loop) =>
+      new RegExp(`\\b${escape(queue)}\\b|\\b(?:size|level\\w*)\\b`).test(child.header);
+    if (varied.some((child) => !overLevel(child))) {
+      if (!VISITED.test(this.whole) && !NEIGHBOURS.test(this.whole)) {
+        this.doubts.add("a queue or stack that refills itself in a way I could not follow");
+      }
+      const overAll = varied.find((child) => /range|\.\.|;/.test(child.header) && !/\[/.test(child.header));
+      if (overAll) return { ...LIN, p: 2 };
+      this.notes.add("Graph search: each vertex and each edge is handled a fixed number of times.");
+      return heap ? mul(GRAPH, LOG) : GRAPH;
+    }
+    this.notes.add("Each item enters and leaves the queue or stack once.");
+    return heap ? NLOGN : maxCost(LIN, mul(LIN, { ...inner.each, p: 0 }));
+  }
+
+  fn(fn: Fn): Cost {
+    const known = this.done.get(fn);
+    if (known) return known;
+    if (this.active.has(fn)) return ONE;
+    if (this.active.size > MAX_CALL_DEPTH) {
+      this.doubts.add("a very long chain of functions");
+      return ONE;
+    }
+    this.active.add(fn);
+    const { memory, frames } = this;
+    this.memory = ONE;
+    this.frames = [];
+    const { each, shared } = this.region(fn.body, fn, ONE, new Set(), null);
+    const plain = maxCost(each, shared);
+    const cost = this.recursion(fn, plain);
+    this.memoryOf.set(fn, this.memory);
+    this.memory = maxCost(memory, this.memory);
+    this.frames = frames;
+    this.active.delete(fn);
+    this.done.set(fn, cost);
+    return cost;
+  }
+
+  top(region: Region): Cost {
+    const { each, shared } = this.region(region, null, ONE, new Set(), null);
+    return maxCost(each, shared);
+  }
+
+  /** Building an adjacency list stores every edge. */
+  finish(time: Cost) {
+    if (time.graph && this.nested) this.allocate(GRAPH);
+  }
+
+  setWhole(code: string) {
+    this.whole = code;
+  }
+
+  /* ---------------------------- Recursion --------------------------- */
+
+  private selfCalls(text: string, name: string) {
+    const calls: { args: string; at: number; end: number }[] = [];
+    const re = new RegExp(`(?:^|[^\\w$])${escape(name)}\\s*\\(`, "g");
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(text)) && calls.length < 40) {
+      const open = m.index + m[0].length;
+      let depth = 1;
+      let i = open;
+      while (i < text.length && depth > 0) {
+        if ("([{".includes(text[i])) depth++;
+        else if (")]}".includes(text[i])) depth--;
+        i++;
+      }
+      calls.push({ args: text.slice(open, i - 1), at: m.index, end: i });
+      re.lastIndex = open;
+    }
+    return calls;
+  }
+
+  private recursion(fn: Fn, plain: Cost): Cost {
+    const text = fn.body.text;
+    const calls = this.selfCalls(text, fn.name);
+    if (!calls.length) return plain;
+    this.recursive = true;
+
+    const looped: { loop: Loop; it: Iterations }[] = [];
+    const visit = (region: Region) => {
+      for (const loop of region.loops) {
+        if (this.selfCalls(loop.body.text, fn.name).length) {
+          looped.push({ loop, it: iterationsOf(loop, this.names, this.language) });
+        }
+        visit(loop.body);
+      }
+    };
+    visit(fn.body);
+    const inLoop = looped.find(({ it }) => it.cost.p > 0);
+
+    const args = calls.map((call) => call.args).join(" ; ");
+    const memo =
+      fn.memoized || /\b(?:memo\w*|\w*cache\w*|dp|lookup)\b/i.test(text);
+    const overTree = /(?:\.|->)\s*(?:left|right|children|next|child)\b/.test(text);
+    const marked = this.marksParameter(fn);
+    const marks = !!marked || VISITED_NAME.test(text) || /\w\[[^\n\]]+\] ?= ?(?:true|True)\b/.test(text) || /\[[^\n\]]+\]\[[^\n\]]+\] ?= ?(?!=)/.test(text);
+    const undoes = marked
+      ? new RegExp(`\\b${escape(marked)}(?:\\.(?:pop\\w*|remove|delete|discard|erase)\\b|\\[[^\\]\\n]+\\] ?= ?(?:false|False|0)\\b)`).test(text)
+      : UNDO.test(text);
+
+    if (memo) {
+      const varied = this.variedArguments(calls.map((call) => splitTop(call.args)));
+      const states: Cost =
+        varied >= 2 ? { ...LIN, p: 2, mixed: true } : { ...LIN };
+      this.notes.add("Results are remembered, so each subproblem is solved once.");
+      this.allocate(varied >= 2 ? states : LIN);
+      const work = inLoop ? { ...inLoop.it.cost } : { ...plain, p: Math.min(plain.p, 1) };
+      return mul(states, work);
+    }
+
+    if (marks && !undoes) {
+      this.allocate(LIN);
+      this.marking.add(fn);
+      const steps = splitTop(args, ";").join(" ");
+      const moves = this.variedArguments(calls.map((call) => splitTop(call.args)));
+      if ((moves >= 2 && /[-+] ?1\b.*[-+] ?1\b/.test(steps)) || /\bd[rcxy]\b|\bdir/.test(steps)) {
+        this.notes.add("Each grid cell is visited once.");
+        this.allocate({ ...LIN, p: 2, mixed: true });
+        return { ...LIN, p: 2, mixed: true };
+      }
+      if (inLoop && !inLoop.it.items && !NEIGHBOURS.test(inLoop.loop.header)) {
+        this.notes.add("Each vertex scans a full row to find its neighbours.");
+        return { ...LIN, p: 2 };
+      }
+      if (inLoop) {
+        this.notes.add("Graph search: each vertex and each edge is handled a fixed number of times.");
+        return GRAPH;
+      }
+    }
+
+    // for (const part of box) walk(part): the whole nested structure, once.
+    const nested = looped.some(
+      ({ it }) =>
+        it.items &&
+        calls.some((call) => {
+          const at = fn.params.indexOf(it.bound ?? "");
+          return at >= 0 && it.sets.includes(splitTop(call.args)[at] ?? "");
+        }),
+    );
+    if (overTree || nested) {
+      this.allocate(LIN);
+      this.notes.add("Each node is visited once. The call stack is as deep as the tree or list.");
+      return mul(LIN, inLoop ? ONE : plain);
+    }
+
+    if (inLoop) {
+      this.allocate(LIN);
+      const { sets: variables, bound = "" } = inLoop.it;
+      // go(i + 1) into the parameter the loop starts from: later calls see fewer items.
+      const passesVariable = calls.some((call) =>
+        splitTop(call.args).some(
+          (arg, at) =>
+            variables.some((v) => new RegExp(`^${escape(v)}(?: ?\\+ ?1)?$`).test(arg)) &&
+            !!fn.params[at] &&
+            new RegExp(`\\b${escape(fn.params[at])}\\b`).test(bound),
+        ),
+      );
+      this.doubts.add("a recursive search whose size depends on how much it can skip");
+      const countsDown = calls.every((call) =>
+        variables.some((v) => new RegExp(`- ?${escape(v)}\\b`).test(call.args)),
+      );
+      if (countsDown) {
+        this.notes.add("Every smaller amount is worked out again and again, so the calls roughly double per step.");
+        return EXP;
+      }
+      if (passesVariable) {
+        this.notes.add("Each item is either taken or skipped, so the number of paths doubles per item.");
+        return EXP;
+      }
+      this.notes.add("Every remaining choice is tried at every level, which gives n! orders.");
+      return FACT;
+    }
+
+    const branches = this.callsPerRun(text, calls);
+    const halves = calls.some(
+      (call) => SHRINK.test(call.args) || this.names.mentions(call.args, this.names.shrunk) || /% ?\w/.test(call.args),
+    );
+    const helpers = [...new Set(text.match(IDENT) ?? [])]
+      .map((name) => this.byName.get(name))
+      .filter((other): other is Fn => !!other && other !== fn);
+    const pivots = /pivot|partition/i.test([text, ...helpers.map((other) => other.body.text)].join("\n"));
+
+    if (pivots && !halves) {
+      this.allocate(LOG);
+      if (branches < 2) {
+        this.notes.add("Only one side of the pivot is searched: O(n) on average, O(n²) at worst.");
+        return LIN;
+      }
+      this.notes.add("Quicksort splitting: O(n log n) on average, O(n²) with unlucky pivots.");
+      return NLOGN;
+    }
+    if (halves) {
+      const passes = looped.map(({ loop }) => fixedPasses(loop.header)).find((count) => count > 1) ?? 1;
+      const parts = branches * passes;
+      if (parts < 2) {
+        this.allocate(LOG);
+        this.notes.add("Each call keeps only a fraction of the input, so there are about log n calls.");
+        return plain.p > 0 ? plain : mul(LOG, plain);
+      }
+      this.allocate(LOG);
+      const byTwo = calls.every(
+        (call) => /(?:\/\/? ?2|>> ?1)\b/.test(call.args) || this.names.mentions(call.args, this.names.shrunk),
+      );
+      if (byTwo && (parts === 4 || parts === 8)) {
+        const power = Math.log2(parts);
+        this.notes.add(`Splitting into ${parts} half-size problems makes about n${power === 2 ? "²" : "³"} calls.`);
+        return plain.p < power ? { ...LIN, p: power } : mul(plain, plain.p === power ? LOG : ONE);
+      }
+      if (parts > 2) this.doubts.add("a recursion that splits into more than two parts");
+      this.notes.add(
+        plain.p > 0
+          ? "Splitting in half with linear work per level gives O(n log n)."
+          : "Splitting in half with constant work per call visits about 2n calls.",
+      );
+      return plain.p === 1 ? mul(plain, LOG) : maxCost(LIN, plain);
+    }
+    this.allocate(LIN);
+    if (branches < 2) {
+      this.notes.add("Each call makes one smaller call, so there are about n calls.");
+      return mul(LIN, { ...plain, dim: null });
+    }
+    this.notes.add("Each call makes two or more smaller calls, so the number of calls can double per level.");
+    return EXP;
+  }
+
+  recursive = false;
+
+  /** The collection a function uses to remember which arguments it has handled. */
+  private marksParameter(fn: Fn): string | undefined {
+    const text = fn.body.text;
+    for (const param of fn.params) {
+      const p = escape(param);
+      const m = new RegExp(
+        `\\b(\\w+)(?:\\.(?:add|set|insert|put)\\( ?${p}\\b|\\[ ?${p}(?:\\.\\w+)? ?\\](?: ?, ?\\w+\\[[^\\]\\n]*\\])* ?=(?!=) ?(?!false|False))`,
+      ).exec(text);
+      const name = m?.[1];
+      if (!name || !m) continue;
+      const v = escape(name);
+      // a[i], a[k] = a[k], a[i] swaps items; it does not mark them.
+      if (new RegExp(`\\b${v}\\[[^\\]\\n]+\\] ?, ?${v}\\[|= ?${v}\\[ ?${p} ?\\] ?;`).test(text)) continue;
+      const checked = new RegExp(
+        `\\b(?:in|not in) ${v}\\b|\\b${v}(?:\\.(?:has|get|contains\\w*|count|find)\\b|\\[[^\\]\\n]+\\](?! ?(?:=(?!=)|,)))`,
+      );
+      if (checked.test(text)) return name;
+    }
+    return undefined;
+  }
+
+  /** How many argument positions change between calls. */
+  private variedArguments(calls: string[][]): number {
+    const width = Math.max(...calls.map((args) => args.length));
+    let varied = 0;
+    for (let i = 0; i < width; i++) {
+      if (calls.some((args) => /[-+] ?\w/.test(args[i] ?? "") && !/^\w+$/.test(args[i] ?? ""))) varied++;
+    }
+    return varied;
+  }
+
+  /** The most self-calls one run can make: calls in separate branches do not add up. */
+  private callsPerRun(text: string, calls: { at: number; end: number }[]): number {
+    let most = 1;
+    let run = 1;
+    for (let i = 1; i < calls.length; i++) {
+      const between = text.slice(calls[i - 1].end, calls[i].at + 1);
+      const ternary = /^\s*:/.test(between) || /\?[^:\n]*$/.test(text.slice(Math.max(0, calls[i - 1].at - 60), calls[i - 1].at + 1)) && between.includes(":");
+      if (/\belse\b|\belif\b|\breturn\b/.test(between) || ternary) {
+        // "left = f(a)\n return left + f(b)" is one path, not two branches.
+        const line = text.slice(text.lastIndexOf("\n", calls[i - 1].at) + 1, calls[i - 1].at + 1);
+        const stored = /=\s*$|=[^=]*$/.test(line) && !/\breturn\b/.test(line) && !/\belse\b|\belif\b/.test(between);
+        run = stored ? run + 1 : 1;
+      } else run++;
+      most = Math.max(most, run);
+    }
+    return most;
+  }
+}
+
+function depthOf(region: Region): number {
+  return region.loops.reduce((deepest, loop) => Math.max(deepest, 1 + depthOf(loop.body)), 0);
+}
+
+/** `code` must already have comments and strings blanked out. */
+export function estimate(code: string, language: string): Estimate {
+  const { fns, rest } = parseProgram(code, language);
+  const params = new Set(fns.flatMap((fn) => fn.params));
+  const estimator = new Estimator(fns, new Names(code, params, fns.length === 0), language);
+  estimator.setWhole(code);
+
+  const time = maxCost(estimator.top(rest), ...fns.map((fn) => estimator.fn(fn)));
+  estimator.finish(time);
+  return {
+    time,
+    space: estimator.space,
+    loopDepth: Math.max(depthOf(rest), ...fns.map((fn) => depthOf(fn.body)), 0),
+    recursive: estimator.recursive,
+    notes: [...estimator.notes],
+    doubts: [...estimator.doubts],
+  };
+}
+
+/** Time for one named function and what it calls, ignoring the rest of the code. */
+export function estimateFunction(code: string, language: string, name: string): Cost | null {
+  const { fns } = parseProgram(code, language);
+  const fn = fns.find((candidate) => candidate.name === name);
+  if (!fn) return null;
+  const params = new Set(fns.flatMap((each) => each.params));
+  const estimator = new Estimator(fns, new Names(code, params, false), language);
+  estimator.setWhole(code);
+  return estimator.fn(fn);
+}

@@ -133,22 +133,30 @@ AnalyzerWorkbench (client)
 
 ### The heuristic engine (`lib/analysis/engine.ts`)
 
-Deterministic static scan — no AI, no network. Signals:
+Deterministic, no AI, no network. It runs in the browser on `/big-o-calculator` and
+on the server as the fallback for `/analyzer`. Three files do the work:
 
-- **Loop nesting** — brace tracking for C-like languages, indentation for Python;
-  functional iteration (`.map`/`.forEach`/…) counts as one level.
-- **Halving patterns** (`/= 2`, `>> 1`, `(lo + hi) / 2`, `mid`) → logarithmic loops
-  and divide-and-conquer.
-- **Recursion shape** — self-call count per declared function: none / linear /
-  branching; memoization detection collapses exponential to linear.
-- **Sort calls** → floor of O(n log n).
-- **Allocation growth** → linear collections, 2-D tables, recursion stack for space.
+- **`parse.ts`** — splits code into functions and a tree of nested loops (indentation
+  for Python, braces and single statements elsewhere; comprehensions and
+  `.map`/`.filter` count as loops). Text scanning, not a real parser.
+- **`estimate.ts`** — how often each loop runs (constant, log, √n, linear, amortised),
+  costs hidden in library calls, recursion shape, graph searches, and extra memory.
+  Anything it cannot follow goes in `doubts`.
+- **`cost.ts`** — growth arithmetic and printing (`O(n·m)`, `O(V + E)`, `O(n² log n)`, …).
 
-Output is ranked (worst signal wins) onto `O(1) … O(2ⁿ)` with a stated
-confidence and human-readable notes. Known limitations: no real parsing
-(regex/scan heuristics), Python comprehensions aren't counted as loops,
-amortized costs ignored. The full result (incl. metrics) is persisted as
+Each doubt lowers the confidence and is listed in the notes; below 0.8 the calculator
+says "Not sure". `tests/fixtures/complexity-corpus.json` holds the programs with known
+answers: add every wrong answer you find there. The full result (incl. metrics) is persisted as
 `analyses.result` JSONB so future engines can be compared against it.
+
+### Timing real code (`lib/measure`)
+
+JavaScript only, on `/big-o-calculator`. `run.ts` puts the pasted code in a Web Worker
+inside an iframe with `sandbox="allow-scripts"` (own empty origin: no cookies, storage or
+page access) and a CSP that blocks all network use. Do not add `allow-same-origin`.
+`worker-source.ts` doubles n (or adds 1 when growth is exponential), `inputs.ts` guesses
+what to pass, `classify.ts` names the growth. A timer cannot separate O(n) from O(n log n),
+so it reports both.
 
 ### AI provider abstraction (`lib/ai`)
 

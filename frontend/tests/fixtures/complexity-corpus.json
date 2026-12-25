@@ -1,0 +1,3139 @@
+[
+ {
+  "name": "single loop",
+  "language": "python",
+  "code": "def f(a):\n    t = 0\n    for x in a:\n        t += x\n    return t",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "two inputs",
+  "language": "python",
+  "code": "def f(a, b):\n    c = 0\n    for x in a:\n        for y in b:\n            if x == y:\n                c += 1\n    return c",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "dependent inner loop",
+  "language": "python",
+  "code": "def f(a):\n    c = 0\n    for i in range(len(a)):\n        for j in range(i):\n            c += 1\n    return c",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "three nested loops",
+  "language": "python",
+  "code": "def f(a):\n    n = len(a)\n    c = 0\n    for i in range(n):\n        for j in range(i + 1, n):\n            for k in range(j + 1, n):\n                c += 1\n    return c",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "inner loop doubles",
+  "language": "python",
+  "code": "def f(n):\n    s = 0\n    for i in range(n):\n        j = 1\n        while j < n:\n            s += 1\n            j *= 2\n    return s",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "outer loop doubles",
+  "language": "python",
+  "code": "def f(n):\n    s = 0\n    i = 1\n    while i < n:\n        for j in range(i):\n            s += 1\n        i *= 2\n    return s",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "outer doubles, full inner loop",
+  "language": "python",
+  "code": "def f(n):\n    s = 0\n    i = 1\n    while i < n:\n        for j in range(n):\n            s += 1\n        i *= 2\n    return s",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "constant inner loop",
+  "language": "python",
+  "code": "def f(a):\n    s = 0\n    for i in range(len(a)):\n        for j in range(3):\n            s += a[i]\n    return s",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "next three items",
+  "language": "python",
+  "code": "def f(nums):\n    totals = []\n    n = len(nums)\n    for i in range(n):\n        total = 0\n        for j in range(i, min(i + 3, n)):\n            total += nums[j]\n        totals.append(total)\n    return totals",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "sliding window",
+  "language": "python",
+  "code": "def f(nums, limit):\n    left = 0\n    total = 0\n    best = 0\n    for right in range(len(nums)):\n        total += nums[right]\n        while total > limit:\n            total -= nums[left]\n            left += 1\n        best = max(best, right - left + 1)\n    return best",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "one loop after another",
+  "language": "python",
+  "code": "def f(a):\n    s = 0\n    for x in a:\n        s += x\n    for y in a:\n        s += y\n    return s",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "membership test on a list",
+  "language": "python",
+  "code": "def f(a, b):\n    r = []\n    for x in a:\n        if x in b:\n            r.append(x)\n    return r",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "membership test on a set",
+  "language": "python",
+  "code": "def f(a, b):\n    seen = set(b)\n    r = []\n    for x in a:\n        if x in seen:\n            r.append(x)\n    return r",
+  "time": [
+   "O(n)",
+   "O(n + m)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "slice inside a loop",
+  "language": "python",
+  "code": "def f(a):\n    r = []\n    for i in range(len(a)):\n        p = a[:i + 1]\n        r.append(len(p))\n    return r",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "sorted",
+  "language": "python",
+  "code": "def f(a):\n    b = sorted(a)\n    return b[0]",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "factorial",
+  "language": "python",
+  "code": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "naive fibonacci",
+  "language": "python",
+  "code": "def fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "memoized fibonacci",
+  "language": "python",
+  "code": "def fib(n, memo):\n    if n <= 1:\n        return n\n    if n not in memo:\n        memo[n] = fib(n - 1, memo) + fib(n - 2, memo)\n    return memo[n]",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "binary search",
+  "language": "python",
+  "code": "def bs(a, t):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == t:\n            return mid\n        if a[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "recursive binary search",
+  "language": "python",
+  "code": "def bs(a, t, lo, hi):\n    if lo > hi:\n        return -1\n    mid = (lo + hi) // 2\n    if a[mid] == t:\n        return mid\n    if a[mid] < t:\n        return bs(a, t, mid + 1, hi)\n    return bs(a, t, lo, mid - 1)",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "binary search with slices",
+  "language": "python",
+  "code": "def has(a, t):\n    if not a:\n        return False\n    mid = len(a) // 2\n    if a[mid] == t:\n        return True\n    if a[mid] < t:\n        return has(a[mid + 1:], t)\n    return has(a[:mid], t)",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "breadth-first search",
+  "language": "python",
+  "code": "from collections import deque\ndef bfs(g, s):\n    seen = {s}\n    q = deque([s])\n    while q:\n        u = q.popleft()\n        for v in g[u]:\n            if v not in seen:\n                seen.add(v)\n                q.append(v)\n    return seen",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "recursive depth-first search",
+  "language": "python",
+  "code": "def dfs(graph, node, visited):\n    visited.add(node)\n    for nxt in graph[node]:\n        if nxt not in visited:\n            dfs(graph, nxt, visited)\n    return visited",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "grid flood fill",
+  "language": "python",
+  "code": "def islands(grid):\n    rows, cols = len(grid), len(grid[0])\n    def sink(r, c):\n        if r < 0 or c < 0 or r >= rows or c >= cols or grid[r][c] != '1':\n            return\n        grid[r][c] = '0'\n        sink(r + 1, c)\n        sink(r - 1, c)\n        sink(r, c + 1)\n        sink(r, c - 1)\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == '1':\n                count += 1\n                sink(r, c)\n    return count",
+  "time": [
+   "O(n·m)",
+   "O(n²)"
+  ],
+  "space": [
+   "O(n·m)",
+   "O(n²)"
+  ]
+ },
+ {
+  "name": "insertion sort",
+  "language": "python",
+  "code": "def insertion_sort(a):\n    for i in range(1, len(a)):\n        key = a[i]\n        j = i - 1\n        while j >= 0 and a[j] > key:\n            a[j + 1] = a[j]\n            j -= 1\n        a[j + 1] = key\n    return a",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "three sum",
+  "language": "python",
+  "code": "def three_sum(nums):\n    nums.sort()\n    out = []\n    for i in range(len(nums) - 2):\n        l, r = i + 1, len(nums) - 1\n        while l < r:\n            s = nums[i] + nums[l] + nums[r]\n            if s < 0:\n                l += 1\n            elif s > 0:\n                r -= 1\n            else:\n                out.append([nums[i], nums[l], nums[r]])\n                l += 1\n                r -= 1\n    return out",
+  "time": [
+   "O(n²)"
+  ],
+  "space": []
+ },
+ {
+  "name": "inner counter that restarts",
+  "language": "python",
+  "code": "def f(n):\n    count = 0\n    for i in range(n):\n        k = 0\n        while k < n:\n            count += 1\n            k += 1\n    return count",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "monotonic stack",
+  "language": "python",
+  "code": "def daily(t):\n    ans = [0] * len(t)\n    stack = []\n    for i, v in enumerate(t):\n        while stack and t[stack[-1]] < v:\n            j = stack.pop()\n            ans[j] = i - j\n        stack.append(i)\n    return ans",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "sieve of Eratosthenes",
+  "language": "python",
+  "code": "def sieve(n):\n    prime = [True] * (n + 1)\n    for i in range(2, int(n ** 0.5) + 1):\n        if prime[i]:\n            for j in range(i * i, n + 1, i):\n                prime[j] = False\n    return prime",
+  "time": [
+   "O(n log log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "trial division",
+  "language": "python",
+  "code": "def is_prime(n):\n    if n < 2:\n        return False\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 1\n    return True",
+  "time": [
+   "O(√n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "greatest common divisor",
+  "language": "python",
+  "code": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "subsets",
+  "language": "python",
+  "code": "def subsets(nums):\n    result = []\n    def explore(i, current):\n        if i == len(nums):\n            result.append(current)\n            return\n        explore(i + 1, current)\n        explore(i + 1, current + [nums[i]])\n    explore(0, [])\n    return result",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": []
+ },
+ {
+  "name": "permutations",
+  "language": "python",
+  "code": "def permute(nums):\n    out = []\n    def go(path, used):\n        if len(path) == len(nums):\n            out.append(path[:])\n            return\n        for i in range(len(nums)):\n            if used[i]:\n                continue\n            used[i] = True\n            path.append(nums[i])\n            go(path, used)\n            path.pop()\n            used[i] = False\n    go([], [False] * len(nums))\n    return out",
+  "time": [
+   "O(n!)"
+  ],
+  "space": []
+ },
+ {
+  "name": "coin change table",
+  "language": "python",
+  "code": "def coin_change(coins, amount):\n    dp = [0] + [float('inf')] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return dp[amount]",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "tree depth",
+  "language": "python",
+  "code": "def depth(node):\n    if not node:\n        return 0\n    return 1 + max(depth(node.left), depth(node.right))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "nested comprehension",
+  "language": "python",
+  "code": "def table(n):\n    return [[i * j for j in range(n)] for i in range(n)]",
+  "time": [
+   "O(n²)",
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n²)"
+  ]
+ },
+ {
+  "name": "constant time",
+  "language": "python",
+  "code": "def first(a):\n    return a[0] if a else None",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "dependent loops with early return",
+  "language": "javascript",
+  "code": "function f(a) {\n  for (let i = 0; i < a.length; i++) {\n    for (let j = i + 1; j < a.length; j++) {\n      if (a[i] === a[j]) return true;\n    }\n  }\n  return false;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "includes inside filter",
+  "language": "javascript",
+  "code": "const common = (a, b) => a.filter((x) => b.includes(x));",
+  "time": [
+   "O(n·m)",
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "loops without braces",
+  "language": "javascript",
+  "code": "function f(a) {\n  let s = 0;\n  for (let i = 0; i < a.length; i++)\n    for (let j = 0; j < a.length; j++)\n      s += a[i] * a[j];\n  return s;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "hoare-style quicksort",
+  "language": "javascript",
+  "code": "function quickSort(a, lo, hi) {\n  if (lo >= hi) return a;\n  const p = partition(a, lo, hi);\n  quickSort(a, lo, p - 1);\n  quickSort(a, p + 1, hi);\n  return a;\n}\nfunction partition(a, lo, hi) {\n  const pivot = a[hi];\n  let i = lo;\n  for (let j = lo; j < hi; j++) {\n    if (a[j] < pivot) {\n      [a[i], a[j]] = [a[j], a[i]];\n      i++;\n    }\n  }\n  [a[i], a[hi]] = [a[hi], a[i]];\n  return i;\n}",
+  "time": [
+   "O(n log n)",
+   "O(n²)"
+  ],
+  "space": [
+   "O(log n)",
+   "O(n)"
+  ]
+ },
+ {
+  "name": "sort then scan",
+  "language": "javascript",
+  "code": "function closest(nums) {\n  nums.sort((a, b) => a - b);\n  let best = Infinity;\n  for (let i = 1; i < nums.length; i++) best = Math.min(best, nums[i] - nums[i - 1]);\n  return best;\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": []
+ },
+ {
+  "name": "typed two pointers",
+  "language": "typescript",
+  "code": "function maxArea(height: number[]): number {\n  let l = 0;\n  let r = height.length - 1;\n  let best = 0;\n  while (l < r) {\n    best = Math.max(best, Math.min(height[l], height[r]) * (r - l));\n    if (height[l] < height[r]) l++;\n    else r--;\n  }\n  return best;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "single loop",
+  "language": "java",
+  "code": "int f(int[] a) {\n  int s = 0;\n  for (int i = 0; i < a.length; i++) {\n    s += a[i];\n  }\n  return s;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "linked list reversal",
+  "language": "java",
+  "code": "ListNode reverse(ListNode head) {\n    ListNode prev = null;\n    while (head != null) {\n        ListNode next = head.next;\n        head.next = prev;\n        prev = head;\n        head = next;\n    }\n    return prev;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "heap of k items",
+  "language": "java",
+  "code": "int kth(int[] nums, int k) {\n    PriorityQueue<Integer> pq = new PriorityQueue<>();\n    for (int x : nums) {\n        pq.offer(x);\n        if (pq.size() > k) pq.poll();\n    }\n    return pq.peek();\n}",
+  "time": [
+   "O(n log n)",
+   "O(n log k)"
+  ],
+  "space": [
+   "O(n)",
+   "O(k)"
+  ]
+ },
+ {
+  "name": "longest common subsequence",
+  "language": "cpp",
+  "code": "int lcs(string a, string b) {\n    int n = a.size(), m = b.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            if (a[i-1] == b[j-1]) dp[i][j] = dp[i-1][j-1] + 1;\n            else dp[i][j] = max(dp[i-1][j], dp[i][j-1]);\n        }\n    }\n    return dp[n][m];\n}",
+  "time": [
+   "O(n·m)",
+   "O(n²)"
+  ],
+  "space": [
+   "O(n·m)",
+   "O(n²)"
+  ]
+ },
+ {
+  "name": "fast power",
+  "language": "go",
+  "code": "func power(x, n int) int {\n\tresult := 1\n\tfor n > 0 {\n\t\tif n%2 == 1 {\n\t\t\tresult *= x\n\t\t}\n\t\tx *= x\n\t\tn /= 2\n\t}\n\treturn result\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "iterator chain",
+  "language": "rust",
+  "code": "fn total(v: &[i32]) -> i32 {\n    v.iter().filter(|x| *x % 2 == 0).map(|x| x * x).sum()\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "class with methods and a test call",
+  "language": "python",
+  "code": "class Solution:\n    def twoSum(self, nums, target):\n        seen = {}\n        for i, num in enumerate(nums):\n            if target - num in seen:\n                return [seen[target - num], i]\n            seen[num] = i\n        return []\n\ns = Solution()\nprint(s.twoSum([2, 7, 11, 15], 9))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "bubble sort with a swapped flag",
+  "language": "python",
+  "code": "def bubble(arr):\n    n = len(arr)\n    for i in range(n):\n        swapped = False\n        for j in range(0, n - i - 1):\n            if arr[j] > arr[j + 1]:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]\n                swapped = True\n        if not swapped:\n            break\n\nif __name__ == '__main__':\n    data = [5, 1, 4]\n    bubble(data)\n    print(data)",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "merge sort with a helper",
+  "language": "python",
+  "code": "def merge(left, right):\n    out = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    out.extend(left[i:])\n    out.extend(right[j:])\n    return out\n\ndef merge_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    mid = len(arr) // 2\n    return merge(merge_sort(arr[:mid]), merge_sort(arr[mid:]))",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "quicksort with comprehensions",
+  "language": "python",
+  "code": "def quicksort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[0]\n    smaller = [x for x in arr[1:] if x < pivot]\n    larger = [x for x in arr[1:] if x >= pivot]\n    return quicksort(smaller) + [pivot] + quicksort(larger)",
+  "time": [
+   "O(n log n)",
+   "O(n²)"
+  ],
+  "space": []
+ },
+ {
+  "name": "palindrome by slicing",
+  "language": "python",
+  "code": "def is_pal(s):\n    s = s.lower()\n    return s == s[::-1]",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "counting with Counter",
+  "language": "python",
+  "code": "from collections import Counter\ndef anagram(a, b):\n    return Counter(a) == Counter(b)",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "string iteration vowels",
+  "language": "python",
+  "code": "def vowels(s):\n    count = 0\n    for ch in s:\n        if ch in 'aeiou':\n            count += 1\n    return count",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "matrix multiplication",
+  "language": "python",
+  "code": "def matmul(A, B):\n    n = len(A)\n    C = [[0] * n for _ in range(n)]\n    for i in range(n):\n        for j in range(n):\n            for k in range(n):\n                C[i][j] += A[i][k] * B[k][j]\n    return C",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(n²)"
+  ]
+ },
+ {
+  "name": "rows and cells",
+  "language": "python",
+  "code": "def total(grid):\n    s = 0\n    for row in grid:\n        for cell in row:\n            s += cell\n    return s",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "iterative subsets",
+  "language": "python",
+  "code": "def subsets(nums):\n    res = [[]]\n    for x in nums:\n        res += [r + [x] for r in res]\n    return res",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(2ⁿ)"
+  ]
+ },
+ {
+  "name": "power by halving",
+  "language": "python",
+  "code": "def power(x, n):\n    if n == 0:\n        return 1\n    half = power(x, n // 2)\n    if n % 2 == 0:\n        return half * half\n    return half * half * x",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "bottom-up fibonacci",
+  "language": "python",
+  "code": "def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "lru_cache with two arguments",
+  "language": "python",
+  "code": "from functools import lru_cache\ndef paths(m, n):\n    @lru_cache(None)\n    def go(r, c):\n        if r == m - 1 or c == n - 1:\n            return 1\n        return go(r + 1, c) + go(r, c + 1)\n    return go(0, 0)",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)"
+  ]
+ },
+ {
+  "name": "level-order traversal",
+  "language": "python",
+  "code": "def levels(root):\n    if not root:\n        return []\n    out = []\n    queue = [root]\n    while queue:\n        level = []\n        for _ in range(len(queue)):\n            node = queue.pop(0)\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        out.append(level)\n    return out",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "dijkstra",
+  "language": "python",
+  "code": "import heapq\ndef dijkstra(graph, start):\n    dist = {start: 0}\n    heap = [(0, start)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in graph[u]:\n            nd = d + w\n            if nd < dist.get(v, float('inf')):\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n    return dist",
+  "time": [
+   "O((V + E) log V)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "print pairs",
+  "language": "python",
+  "code": "arr = [1, 2, 3, 4]\nfor i in arr:\n    for j in arr:\n        print(i, j)",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "digit sum",
+  "language": "python",
+  "code": "def digits(n):\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "towers of hanoi",
+  "language": "python",
+  "code": "def hanoi(n, a, b, c):\n    if n == 1:\n        print(a, c)\n        return\n    hanoi(n - 1, a, c, b)\n    print(a, c)\n    hanoi(n - 1, b, a, c)",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "remove in a loop",
+  "language": "python",
+  "code": "def clean(items, bad):\n    while bad in items:\n        items.remove(bad)\n    return items",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "reduce",
+  "language": "javascript",
+  "code": "const sum = arr => arr.reduce((a, b) => a + b, 0);",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "dedupe with Set",
+  "language": "javascript",
+  "code": "function unique(list) {\n  return [...new Set(list)];\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "spread inside reduce",
+  "language": "javascript",
+  "code": "const double = (xs) => xs.reduce((acc, x) => [...acc, x * 2], []);",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "debounce",
+  "language": "javascript",
+  "code": "function debounce(fn, ms) {\n  let id;\n  return (...args) => {\n    clearTimeout(id);\n    id = setTimeout(() => fn(...args), ms);\n  };\n}",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "matrix rotate",
+  "language": "javascript",
+  "code": "function rotate(m) {\n  const n = m.length;\n  for (let i = 0; i < n; i++) {\n    for (let j = i; j < n; j++) {\n      [m[i][j], m[j][i]] = [m[j][i], m[i][j]];\n    }\n  }\n  m.forEach((row) => row.reverse());\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "fixed list map",
+  "language": "javascript",
+  "code": "function clock(s) {\n  const h = Math.floor(s / 3600);\n  const m = Math.floor((s % 3600) / 60);\n  return [h, m, s % 60].map((v) => String(v).padStart(2, '0')).join(':');\n}",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "max with spread",
+  "language": "javascript",
+  "code": "const biggest = (nums) => Math.max(...nums);",
+  "time": [
+   "O(n)"
+  ],
+  "space": []
+ },
+ {
+  "name": "binary tree class insert",
+  "language": "javascript",
+  "code": "class Tree {\n  insert(value) {\n    let node = this.root;\n    while (node) {\n      if (value < node.value) {\n        if (!node.left) { node.left = { value }; return; }\n        node = node.left;\n      } else {\n        if (!node.right) { node.right = { value }; return; }\n        node = node.right;\n      }\n    }\n  }\n}",
+  "time": [
+   "O(log n)",
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "group by key",
+  "language": "typescript",
+  "code": "function groupBy<T>(items: T[], key: (item: T) => string): Record<string, T[]> {\n  const out: Record<string, T[]> = {};\n  for (const item of items) {\n    const k = key(item);\n    (out[k] ??= []).push(item);\n  }\n  return out;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": []
+ },
+ {
+  "name": "selection sort",
+  "language": "java",
+  "code": "public class Main {\n    static void sort(int[] arr) {\n        for (int i = 0; i < arr.length - 1; i++) {\n            int min = i;\n            for (int j = i + 1; j < arr.length; j++) {\n                if (arr[j] < arr[min]) min = j;\n            }\n            int t = arr[min]; arr[min] = arr[i]; arr[i] = t;\n        }\n    }\n    public static void main(String[] args) {\n        int[] a = {3, 1, 2};\n        sort(a);\n        System.out.println(java.util.Arrays.toString(a));\n    }\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "StringBuilder",
+  "language": "java",
+  "code": "static String rev(String s) {\n    StringBuilder sb = new StringBuilder();\n    for (int i = s.length() - 1; i >= 0; i--) {\n        sb.append(s.charAt(i));\n    }\n    return sb.toString();\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "knapsack table",
+  "language": "java",
+  "code": "int knap(int[] w, int[] v, int cap) {\n    int n = w.length;\n    int[][] dp = new int[n + 1][cap + 1];\n    for (int i = 1; i <= n; i++) {\n        for (int c = 0; c <= cap; c++) {\n            dp[i][c] = dp[i - 1][c];\n            if (w[i - 1] <= c) dp[i][c] = Math.max(dp[i][c], dp[i - 1][c - w[i - 1]] + v[i - 1]);\n        }\n    }\n    return dp[n][cap];\n}",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)"
+  ]
+ },
+ {
+  "name": "unordered_map two sum",
+  "language": "cpp",
+  "code": "vector<int> twoSum(vector<int>& nums, int target) {\n    unordered_map<int, int> m;\n    for (int i = 0; i < nums.size(); i++) {\n        if (m.count(target - nums[i])) return {m[target - nums[i]], i};\n        m[nums[i]] = i;\n    }\n    return {};\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "main that reads input",
+  "language": "cpp",
+  "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<int> a(n);\n    for (auto &x : a) cin >> x;\n    sort(a.begin(), a.end());\n    for (int x : a) cout << x << ' ';\n    return 0;\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "map of counts",
+  "language": "go",
+  "code": "func count(words []string) map[string]int {\n\tm := make(map[string]int)\n\tfor _, w := range words {\n\t\tm[w]++\n\t}\n\treturn m\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "append in a loop",
+  "language": "go",
+  "code": "func squares(xs []int) []int {\n\tvar out []int\n\tfor _, x := range xs {\n\t\tout = append(out, x*x)\n\t}\n\treturn out\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "nested ranges",
+  "language": "rust",
+  "code": "fn pairs(v: &Vec<i32>, target: i32) -> usize {\n    let mut count = 0;\n    for i in 0..v.len() {\n        for j in (i + 1)..v.len() {\n            if v[i] + v[j] == target {\n                count += 1;\n            }\n        }\n    }\n    count\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "grid path costs",
+  "language": "rust",
+  "code": "fn cheapest(grid: &[Vec<u64>]) -> u64 {\n    let h = grid.len();\n    let w = grid[0].len();\n    let mut cost = grid.to_vec();\n    for y in 0..h {\n        for x in 0..w {\n            if y > 0 {\n                cost[y][x] += cost[y - 1][x];\n            }\n        }\n    }\n    cost[h - 1][w - 1]\n}",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": []
+ },
+ {
+  "name": "py_endpoints_average",
+  "language": "python",
+  "code": "def solve(readings):\n    # only the two ends matter\n    if not readings:\n        return 0\n    return (readings[0] + readings[-1]) / 2",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_minutes_in_day_table",
+  "language": "python",
+  "code": "def build_table(offset):\n    slots = []\n    for hour in range(24):\n        for minute in range(60):\n            slots.append((hour * 60 + minute + offset) % 1440)\n    return slots",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_mean_deviation",
+  "language": "python",
+  "code": "def process(values):\n    total = 0\n    for v in values: total += v\n    mean = total / len(values)\n\n    spread = 0\n    for v in values:\n        spread += abs(v - mean)\n    return spread / len(values)",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_running_totals_resum",
+  "language": "python",
+  "code": "def running_totals(nums):\n    out = []\n    for i in range(len(nums)):\n        out.append(sum(nums[:i + 1]))\n    return out",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_dedupe_with_list",
+  "language": "python",
+  "code": "def unique_in_order(items):\n    seen = []\n    for thing in items:\n        if thing not in seen:\n            seen.append(thing)\n    return seen",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_pair_with_target_set",
+  "language": "python",
+  "code": "def has_pair(nums, goal):\n    need = set()\n    for x in nums:\n        if x in need:\n            return True\n        need.add(goal - x)\n    return False",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_reverse_by_front_insert",
+  "language": "python",
+  "code": "def flip(seq):\n    ans = []\n    for element in seq:\n        ans.insert(0, element)\n    return ans",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_first_positions_index",
+  "language": "python",
+  "code": "def first_seen_at(words):\n    positions = []\n    for w in words:\n        # where did this word show up first?\n        positions.append(words.index(w))\n    return positions",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_smallest_gap_sorted",
+  "language": "python",
+  "code": "def smallest_gap(times):\n    ordered = sorted(times)\n    best = float(\"inf\")\n    for a, b in zip(ordered, ordered[1:]):\n        if b - a < best:\n            best = b - a\n    return best",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_row_medians_square",
+  "language": "python",
+  "code": "def solve(grid):\n    # grid is a square table: size rows, size columns\n    size = len(grid)\n    middles = []\n    for r in range(size):\n        line = sorted(grid[r])\n        middles.append(line[size // 2])\n    return middles",
+  "time": [
+   "O(n² log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_merge_sort",
+  "language": "python",
+  "code": "def merge(left, right):\n    result = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    result.extend(left[i:])\n    result.extend(right[j:])\n    return result\n\ndef order(data):\n    if len(data) <= 1:\n        return data\n    mid = len(data) // 2\n    return merge(order(data[:mid]), order(data[mid:]))",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_quicksort_comprehension",
+  "language": "python",
+  "code": "def qs(arr):\n    if len(arr) < 2:\n        return arr\n    pivot = arr[len(arr) // 2]\n    smaller = [a for a in arr if a < pivot]\n    same = [a for a in arr if a == pivot]\n    bigger = [a for a in arr if a > pivot]\n    return qs(smaller) + same + qs(bigger)",
+  "time": [
+   "O(n log n)",
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)",
+   "O(n²)"
+  ]
+ },
+ {
+  "name": "py_binary_search_slicing",
+  "language": "python",
+  "code": "def contains(sorted_vals, key):\n    if not sorted_vals:\n        return False\n    m = len(sorted_vals) // 2\n    if sorted_vals[m] == key:\n        return True\n    if key < sorted_vals[m]:\n        return contains(sorted_vals[:m], key)\n    return contains(sorted_vals[m + 1:], key)",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_join_ropes_heap",
+  "language": "python",
+  "code": "import heapq\n\ndef min_cost(lengths):\n    pile = list(lengths)\n    heapq.heapify(pile)\n    spent = 0\n    while len(pile) > 1:\n        first = heapq.heappop(pile)\n        second = heapq.heappop(pile)\n        spent += first + second\n        heapq.heappush(pile, first + second)\n    return spent",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_reverse_linked_list",
+  "language": "python",
+  "code": "def turn_around(head):\n    prev = None\n    node = head\n    while node:\n        following = node.next\n        node.next = prev\n        prev, node = node, following\n    return prev",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_tree_height",
+  "language": "python",
+  "code": "def height(root):\n    if root is None:\n        return 0\n    return 1 + max(height(root.left), height(root.right))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_bfs_hops_from_edges",
+  "language": "python",
+  "code": "from collections import deque\n\ndef hops(n, edges, start):\n    adj = [[] for _ in range(n)]\n    for u, v in edges:\n        adj[u].append(v)\n        adj[v].append(u)\n    dist = [-1] * n\n    dist[start] = 0\n    q = deque([start])\n    while q:\n        cur = q.popleft()\n        for nxt in adj[cur]:\n            if dist[nxt] < 0:\n                dist[nxt] = dist[cur] + 1\n                q.append(nxt)\n    return dist",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(V + E)"
+  ]
+ },
+ {
+  "name": "py_memo_stair_ways",
+  "language": "python",
+  "code": "def stair_ways(n):\n    memo = {}\n\n    def go(k):\n        if k <= 1:\n            return 1\n        if k not in memo:\n            memo[k] = go(k - 1) + go(k - 2)\n        return memo[k]\n\n    return go(n)",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_subset_sum_count",
+  "language": "python",
+  "code": "def count_subsets(nums, target):\n    def helper(i, total):\n        if i == len(nums):\n            return 1 if total == target else 0\n        # skip it, or take it\n        return helper(i + 1, total) + helper(i + 1, total + nums[i])\n\n    return helper(0, 0)",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_weighted_orderings",
+  "language": "python",
+  "code": "def best_order(jobs):\n    best = [float(\"inf\")]\n\n    def arrange(k, clock, penalty):\n        if k == len(jobs):\n            if penalty < best[0]:\n                best[0] = penalty\n            return\n        for i in range(k, len(jobs)):\n            jobs[k], jobs[i] = jobs[i], jobs[k]\n            done = clock + jobs[k][0]\n            arrange(k + 1, done, penalty + done * jobs[k][1])\n            jobs[k], jobs[i] = jobs[i], jobs[k]\n\n    arrange(0, 0, 0)\n    return best[0]",
+  "time": [
+   "O(n!)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_common_subsequence",
+  "language": "python",
+  "code": "def lcs_len(s, t):\n    rows, cols = len(s), len(t)\n    dp = [[0] * (cols + 1) for _ in range(rows + 1)]\n    for i in range(1, rows + 1):\n        for j in range(1, cols + 1):\n            if s[i - 1] == t[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n    return dp[rows][cols]",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)"
+  ]
+ },
+ {
+  "name": "py_house_robber_table",
+  "language": "python",
+  "code": "def rob(houses):\n    if not houses:\n        return 0\n    best = [0] * (len(houses) + 1)\n    best[1] = houses[0]\n    for i in range(2, len(houses) + 1):\n        best[i] = max(best[i - 1], best[i - 2] + houses[i - 1])\n    return best[-1]",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_heap_arrangements",
+  "language": "python",
+  "code": "def count_no_touching(people):\n    # arrangements where the first and last differ by more than one\n    found = 0\n\n    def generate(k):\n        nonlocal found\n        if k <= 1:\n            if abs(people[0] - people[-1]) > 1:\n                found += 1\n            return\n        for i in range(k):\n            generate(k - 1)\n            swap = i if k % 2 == 0 else 0\n            people[swap], people[k - 1] = people[k - 1], people[swap]\n\n    generate(len(people))\n    return found",
+  "time": [
+   "O(n!)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_window_no_repeats",
+  "language": "python",
+  "code": "def longest_clean_run(text):\n    window = set()\n    left = 0\n    longest = 0\n    for right, ch in enumerate(text):\n        while ch in window:\n            window.remove(text[left])\n            left += 1\n        window.add(ch)\n        longest = max(longest, right - left + 1)\n    return longest",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_fast_power",
+  "language": "python",
+  "code": "def power_mod(base, n, mod=1000000007):\n    result = 1\n    base %= mod\n    while n > 0:\n        if n & 1:\n            result = result * base % mod\n        base = base * base % mod\n        n >>= 1\n    return result",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_next_capacity",
+  "language": "javascript",
+  "code": "function nextCapacity(n) {\n  let size = 1;\n  while (size < n) size *= 2;\n  return size;\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_count_inversions_naive",
+  "language": "javascript",
+  "code": "function solve(arr) {\n  let flips = 0;\n  for (let i = 0; i < arr.length; i++)\n    for (let j = 0; j < i; j++)\n      if (arr[j] > arr[i]) flips++;\n  return flips;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_doubling_batches",
+  "language": "javascript",
+  "code": "function totalCopies(n) {\n  let copies = 0;\n  // every time the buffer doubles, move what is already there\n  for (let cap = 1; cap < n; cap *= 2) {\n    for (let k = 0; k < cap; k++) {\n      copies += 1;\n    }\n  }\n  return copies;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_bottom_up_passes",
+  "language": "javascript",
+  "code": "function process(n) {\n  let visits = 0;\n  for (let width = 1; width < n; width = width * 2) {\n    for (let i = 0; i < n; i++) {\n      visits += i % (2 * width) === 0 ? 1 : 0;\n    }\n  }\n  return visits;\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_fib_plain_recursion",
+  "language": "javascript",
+  "code": "function fib(num) {\n  if (num < 2) return num;\n  return fib(num - 1) + fib(num - 2);\n}",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_seconds_to_clock",
+  "language": "javascript",
+  "code": "function toClock(total) {\n  const units = [3600, 60, 1];\n  const parts = [];\n  for (let i = 0; i < 3; i++) {\n    const q = Math.floor(total / units[i]);\n    total -= q * units[i];\n    parts.push(String(q).padStart(2, \"0\"));\n  }\n  return parts.join(\":\");\n}",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_shared_ids",
+  "language": "javascript",
+  "code": "function sharedIds(mine, theirs) {\n  return mine.filter((id) => theirs.includes(id));\n}",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_first_lonely_char",
+  "language": "javascript",
+  "code": "function firstLonely(str) {\n  const tally = new Map();\n  for (const c of str) tally.set(c, (tally.get(c) || 0) + 1);\n  for (let i = 0; i < str.length; i++) {\n    if (tally.get(str[i]) === 1) return i;\n  }\n  return -1;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_mirror_check",
+  "language": "javascript",
+  "code": "function readsSame(s) {\n  let lo = 0, hi = s.length - 1;\n  while (lo < hi) {\n    if (s[lo] !== s[hi]) {\n      return false; // bail as soon as they differ\n    }\n    lo++;\n    hi--;\n  }\n  return true;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_bubble_until_stable",
+  "language": "javascript",
+  "code": "function tidy(list) {\n  let swapped = true;\n  let end = list.length - 1;\n  while (swapped) {\n    swapped = false;\n    for (let i = 0; i < end; i++) {\n      if (list[i] > list[i + 1]) {\n        const tmp = list[i];\n        list[i] = list[i + 1];\n        list[i + 1] = tmp;\n        swapped = true;\n      }\n    }\n    end--;\n  }\n  return list;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_xor_subsets",
+  "language": "javascript",
+  "code": "function countXor(values, want) {\n  let hits = 0;\n  function walk(idx, acc) {\n    if (idx === values.length) {\n      if (acc === want) hits++;\n      return;\n    }\n    walk(idx + 1, acc);\n    walk(idx + 1, acc ^ values[idx]);\n  }\n  walk(0, 0);\n  return hits;\n}",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_friend_circles_dfs",
+  "language": "javascript",
+  "code": "// graph: { person: [friends...] }\nfunction circles(graph) {\n  const visited = new Set();\n  let count = 0;\n  for (const person of Object.keys(graph)) {\n    if (visited.has(person)) continue;\n    count++;\n    visited.add(person);\n    const stack = [person];\n    while (stack.length) {\n      const p = stack.pop();\n      for (const friend of graph[p]) {\n        if (!visited.has(friend)) {\n          visited.add(friend);\n          stack.push(friend);\n        }\n      }\n    }\n  }\n  return count;\n}",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(n)",
+   "O(V + E)"
+  ]
+ },
+ {
+  "name": "js_largest_island",
+  "language": "javascript",
+  "code": "function biggestIsland(map) {\n  const H = map.length, W = map[0].length;\n  const seen = map.map((row) => row.map(() => false));\n  let best = 0;\n  for (let r = 0; r < H; r++) {\n    for (let c = 0; c < W; c++) {\n      if (map[r][c] !== 1 || seen[r][c]) continue;\n      seen[r][c] = true;\n      const todo = [[r, c]];\n      let area = 0;\n      while (todo.length) {\n        const [y, x] = todo.pop();\n        area++;\n        for (const [ny, nx] of [[y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]]) {\n          if (ny >= 0 && ny < H && nx >= 0 && nx < W && map[ny][nx] === 1 && !seen[ny][nx]) {\n            seen[ny][nx] = true;\n            todo.push([ny, nx]);\n          }\n        }\n      }\n      best = Math.max(best, area);\n    }\n  }\n  return best;\n}",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)"
+  ]
+ },
+ {
+  "name": "js_warmer_days_stack",
+  "language": "javascript",
+  "code": "function waitForWarmer(temps) {\n  const answer = new Array(temps.length).fill(0);\n  const pending = [];\n  for (let day = 0; day < temps.length; day++) {\n    while (pending.length > 0 && temps[pending[pending.length - 1]] < temps[day]) {\n      const earlier = pending.pop();\n      answer[earlier] = day - earlier;\n    }\n    pending.push(day);\n  }\n  return answer;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_binary_search_recursive",
+  "language": "javascript",
+  "code": "function locate(a, x, lo = 0, hi = a.length - 1) {\n  if (lo > hi) return -1;\n  const mid = (lo + hi) >> 1;\n  if (a[mid] === x) return mid;\n  return a[mid] < x ? locate(a, x, mid + 1, hi) : locate(a, x, lo, mid - 1);\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "java_zero_triplets",
+  "language": "java",
+  "code": "static int countTriplets(int[] a) {\n    int count = 0;\n    int n = a.length;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            for (int k = j + 1; k < n; k++)\n                if (a[i] + a[j] + a[k] == 0) count++;\n    return count;\n}",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_binary_search_loop",
+  "language": "java",
+  "code": "static int find(int[] data, int key) {\n    int low = 0, high = data.length - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (data[mid] == key) return mid;\n        if (data[mid] < key) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_insertion_sort",
+  "language": "java",
+  "code": "static void arrange(int[] cards) {\n    for (int i = 1; i < cards.length; i++) {\n        int hand = cards[i];\n        int j = i - 1;\n        // shift bigger cards to the right\n        while (j >= 0 && cards[j] > hand) {\n            cards[j + 1] = cards[j];\n            j--;\n        }\n        cards[j + 1] = hand;\n    }\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_string_concat",
+  "language": "java",
+  "code": "static String initials(String[] names) {\n    String result = \"\";\n    for (String name : names) {\n        result += name.charAt(0);\n    }\n    return result;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "java_pivot_prefix",
+  "language": "java",
+  "code": "static int pivotIndex(int[] nums) {\n    long[] prefix = new long[nums.length + 1];\n    for (int i = 0; i < nums.length; i++)\n        prefix[i + 1] = prefix[i] + nums[i];\n\n    for (int i = 0; i < nums.length; i++) {\n        long left = prefix[i];\n        long right = prefix[nums.length] - prefix[i + 1];\n        if (left == right) return i;\n    }\n    return -1;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "java_rooms_needed_heap",
+  "language": "java",
+  "code": "static int roomsNeeded(int[][] meetings) {\n    java.util.Arrays.sort(meetings, (x, y) -> Integer.compare(x[0], y[0]));\n    java.util.PriorityQueue<Integer> ends = new java.util.PriorityQueue<>();\n    for (int[] m : meetings) {\n        if (!ends.isEmpty() && ends.peek() <= m[0]) {\n            ends.poll();\n        }\n        ends.add(m[1]);\n    }\n    return ends.size();\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "java_treemap_counts",
+  "language": "java",
+  "code": "static int mostCommon(int[] votes) {\n    java.util.TreeMap<Integer, Integer> box = new java.util.TreeMap<>();\n    for (int v : votes) {\n        box.put(v, box.getOrDefault(v, 0) + 1);\n    }\n    int winner = -1, top = 0;\n    for (java.util.Map.Entry<Integer, Integer> e : box.entrySet()) {\n        if (e.getValue() > top) {\n            top = e.getValue();\n            winner = e.getKey();\n        }\n    }\n    return winner;\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "java_matrix_product",
+  "language": "java",
+  "code": "static double[][] multiply(double[][] A, double[][] B) {\n    int n = A.length; // both are n by n\n    double[][] C = new double[n][n];\n    for (int row = 0; row < n; row++) {\n        for (int col = 0; col < n; col++) {\n            double acc = 0;\n            for (int t = 0; t < n; t++) acc += A[row][t] * B[t][col];\n            C[row][col] = acc;\n        }\n    }\n    return C;\n}",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(n²)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_selection_sort",
+  "language": "cpp",
+  "code": "#include <vector>\n#include <utility>\n\nvoid rankScores(std::vector<int>& s) {\n    for (size_t i = 0; i + 1 < s.size(); ++i) {\n        size_t smallest = i;\n        for (size_t j = i + 1; j < s.size(); ++j)\n            if (s[j] < s[smallest]) smallest = j;\n        std::swap(s[i], s[smallest]);\n    }\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_quicksort_inplace",
+  "language": "cpp",
+  "code": "#include <vector>\n#include <utility>\n\nint split(std::vector<int>& v, int lo, int hi) {\n    int pivot = v[hi];\n    int store = lo;\n    for (int i = lo; i < hi; i++) {\n        if (v[i] <= pivot) std::swap(v[i], v[store++]);\n    }\n    std::swap(v[store], v[hi]);\n    return store;\n}\n\nvoid sortRange(std::vector<int>& v, int lo, int hi) {\n    if (lo >= hi) return;\n    int p = split(v, lo, hi);\n    sortRange(v, lo, p - 1);\n    sortRange(v, p + 1, hi);\n}",
+  "time": [
+   "O(n log n)",
+   "O(n²)"
+  ],
+  "space": [
+   "O(log n)",
+   "O(n)"
+  ]
+ },
+ {
+  "name": "cpp_copy_sort_each_round",
+  "language": "cpp",
+  "code": "#include <vector>\n#include <algorithm>\n\nstd::vector<int> rankWithout(const std::vector<int>& marks) {\n    std::vector<int> best;\n    for (size_t skip = 0; skip < marks.size(); skip++) {\n        // fresh copy every round\n        std::vector<int> others = marks;\n        others.erase(others.begin() + skip);\n        std::sort(others.begin(), others.end());\n        best.push_back(others.empty() ? 0 : others[others.size() / 2]);\n    }\n    return best;\n}",
+  "time": [
+   "O(n² log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "cpp_popcount_word",
+  "language": "cpp",
+  "code": "#include <cstdint>\n\nint countFlags(uint32_t mask) {\n    int total = 0;\n    for (int bit = 0; bit < 32; ++bit) {\n        if (mask & (1u << bit)) total++;\n    }\n    return total;\n}",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_run_length",
+  "language": "cpp",
+  "code": "#include <string>\n\nstd::string squeeze(const std::string& in) {\n    std::string out;\n    size_t i = 0;\n    while (i < in.size()) {\n        size_t j = i;\n        while (j < in.size() && in[j] == in[i]) j++;\n        out += in[i];\n        out += std::to_string(j - i);\n        i = j;  // jump past the whole run\n    }\n    return out;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_floyd_warshall",
+  "language": "cpp",
+  "code": "#include <vector>\n\nvoid relaxAll(std::vector<std::vector<long long>>& d) {\n    int n = d.size();\n    for (int k = 0; k < n; ++k)\n        for (int i = 0; i < n; ++i)\n            for (int j = 0; j < n; ++j)\n                if (d[i][k] + d[k][j] < d[i][j])\n                    d[i][j] = d[i][k] + d[k][j];\n}",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_coin_ways",
+  "language": "cpp",
+  "code": "#include <vector>\n\nlong long ways(const std::vector<int>& coins, int amount) {\n    std::vector<long long> table(amount + 1, 0);\n    table[0] = 1;\n    for (int c : coins) {\n        for (int value = c; value <= amount; ++value) {\n            table[value] += table[value - c];\n        }\n    }\n    return table[amount];\n}",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "ts_two_sum_map",
+  "language": "typescript",
+  "code": "function twoSum(nums: number[], target: number): [number, number] | null {\n  const where = new Map<number, number>();\n  for (let i = 0; i < nums.length; i++) {\n    const other = where.get(target - nums[i]);\n    if (other !== undefined) return [other, i];\n    where.set(nums[i], i);\n  }\n  return null;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "ts_to_binary_digits",
+  "language": "typescript",
+  "code": "function toBinary(n: number): string {\n  if (n === 0) return \"0\";\n  const bits: number[] = [];\n  while (n > 0) {\n    bits.push(n % 2);\n    n = Math.floor(n / 2);\n  }\n  return bits.reverse().join(\"\");\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "ts_best_window_sum",
+  "language": "typescript",
+  "code": "function bestStretch(sales: number[], k: number): number {\n  let current = 0;\n  for (let i = 0; i < k; i++) current += sales[i];\n  let best = current;\n  for (let i = k; i < sales.length; i++) {\n    current += sales[i] - sales[i - k];\n    if (current > best) best = current;\n  }\n  return best;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "ts_affordable_pairs",
+  "language": "typescript",
+  "code": "// vals is already in ascending order\nfunction affordablePairs(vals: number[], budget: number): number {\n  let pairs = 0;\n  for (let i = 0; i < vals.length; i++) {\n    let lo = i + 1;\n    let hi = vals.length;\n    while (lo < hi) {\n      const mid = Math.floor((lo + hi) / 2);\n      if (vals[i] + vals[mid] <= budget) lo = mid + 1;\n      else hi = mid;\n    }\n    pairs += lo - i - 1;\n  }\n  return pairs;\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "ts_course_order",
+  "language": "typescript",
+  "code": "function courseOrder(total: number, prereqs: [number, number][]): number[] {\n  const next: number[][] = Array.from({ length: total }, () => []);\n  for (const [before, after] of prereqs) next[before].push(after);\n\n  const done = new Array<boolean>(total).fill(false);\n  const order: number[] = [];\n  const visit = (c: number): void => {\n    if (done[c]) return;\n    done[c] = true;\n    for (const d of next[c]) visit(d);\n    order.push(c);\n  };\n  for (let c = 0; c < total; c++) visit(c);\n  return order.reverse();\n}",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(V + E)"
+  ]
+ },
+ {
+  "name": "go_gcd_loop",
+  "language": "go",
+  "code": "func gcd(a, b int) int {\n\tfor b != 0 {\n\t\ta, b = b, a%b\n\t}\n\treturn a\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "go_string_build",
+  "language": "go",
+  "code": "func censor(msg string) string {\n\tout := \"\"\n\tfor _, r := range msg {\n\t\tif r >= '0' && r <= '9' {\n\t\t\tout += \"*\"\n\t\t} else {\n\t\t\tout += string(r)\n\t\t}\n\t}\n\treturn out\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "go_bfs_levels",
+  "language": "go",
+  "code": "func farthest(adj [][]int, src int) int {\n\tdepth := make([]int, len(adj))\n\tfor i := range depth {\n\t\tdepth[i] = -1\n\t}\n\tdepth[src] = 0\n\tqueue := []int{src}\n\tdeepest := 0\n\tfor head := 0; head < len(queue); head++ {\n\t\tu := queue[head]\n\t\tfor _, v := range adj[u] {\n\t\t\tif depth[v] == -1 {\n\t\t\t\tdepth[v] = depth[u] + 1\n\t\t\t\tdeepest = depth[v]\n\t\t\t\tqueue = append(queue, v)\n\t\t\t}\n\t\t}\n\t}\n\treturn deepest\n}",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(n)",
+   "O(V + E)"
+  ]
+ },
+ {
+  "name": "go_merge_intervals",
+  "language": "go",
+  "code": "import \"sort\"\n\nfunc combine(spans [][2]int) [][2]int {\n\tsort.Slice(spans, func(i, j int) bool { return spans[i][0] < spans[j][0] })\n\tmerged := [][2]int{}\n\tfor _, s := range spans {\n\t\tlast := len(merged) - 1\n\t\tif last >= 0 && s[0] <= merged[last][1] {\n\t\t\tif s[1] > merged[last][1] {\n\t\t\t\tmerged[last][1] = s[1]\n\t\t\t}\n\t\t\tcontinue\n\t\t}\n\t\tmerged = append(merged, s)\n\t}\n\treturn merged\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(log n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "go_right_triangles",
+  "language": "go",
+  "code": "func triangles(limit int) int {\n\tfound := 0\n\tfor a := 1; a <= limit; a++ {\n\t\tfor b := a; b <= limit; b++ {\n\t\t\tfor c := b; c <= limit; c++ {\n\t\t\t\tif a*a+b*b == c*c {\n\t\t\t\t\tfound++\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\treturn found\n}",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "rust_leap_year",
+  "language": "rust",
+  "code": "fn days_in_february(year: u32) -> u32 {\n    let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;\n    if leap {\n        29\n    } else {\n        28\n    }\n}",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "rust_cheapest_path",
+  "language": "rust",
+  "code": "fn cheapest(grid: &[Vec<u64>]) -> u64 {\n    let h = grid.len();\n    let w = grid[0].len();\n    let mut cost = grid.to_vec();\n    for y in 0..h {\n        for x in 0..w {\n            if y == 0 && x == 0 {\n                continue;\n            }\n            let up = if y > 0 { cost[y - 1][x] } else { u64::MAX };\n            let left = if x > 0 { cost[y][x - 1] } else { u64::MAX };\n            cost[y][x] += up.min(left);\n        }\n    }\n    cost[h - 1][w - 1]\n}",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": []
+ },
+ {
+  "name": "rust_longest_streak",
+  "language": "rust",
+  "code": "use std::collections::HashSet;\n\nfn longest_streak(days: &[i64]) -> usize {\n    let set: HashSet<i64> = days.iter().copied().collect();\n    let mut best: usize = 0;\n    for &d in &set {\n        // only start counting at the beginning of a streak\n        if set.contains(&(d - 1)) {\n            continue;\n        }\n        let mut len = 1;\n        while set.contains(&(d + len as i64)) {\n            len += 1;\n        }\n        best = best.max(len);\n    }\n    best\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "rust_prefix_averages",
+  "language": "rust",
+  "code": "fn averages(v: &[f64]) -> Vec<f64> {\n    let mut res = Vec::with_capacity(v.len());\n    for i in 0..v.len() {\n        let part = &v[..=i];\n        let s: f64 = part.iter().sum();\n        res.push(s / part.len() as f64);\n    }\n    res\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "rust_tower_moves",
+  "language": "rust",
+  "code": "fn hanoi(disks: u32, from: u8, to: u8, spare: u8) -> u64 {\n    if disks == 0 {\n        return 0;\n    }\n    let before = hanoi(disks - 1, from, spare, to);\n    let after = hanoi(disks - 1, spare, to, from);\n    before + 1 + after\n}",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_sidebar_teaser",
+  "language": "python",
+  "code": "def preview(messages):\n    # short teaser shown in the sidebar\n    shown = []\n    for i in range(min(len(messages), 3)):\n        shown.append(messages[i][:40])\n    return shown",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_theatre_capacity",
+  "language": "python",
+  "code": "def total_seats(rows, first_row, extra):\n    # every row has `extra` more seats than the one in front\n    last_row = first_row + (rows - 1) * extra\n    return rows * (first_row + last_row) // 2\n\n\nprint(total_seats(12, 10, 2))",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_weekly_steps",
+  "language": "python",
+  "code": "def weekly_summary(steps):\n    \"\"\"steps: daily step counts, oldest first\"\"\"\n    week = steps[-7:]\n    best = 0\n    for day in week:\n        if day > best:\n            best = day\n    return best, len(week)",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_receipt_checksum",
+  "language": "python",
+  "code": "def digit_total(number):\n    total = 0\n    while number > 0:\n        number, last = divmod(number, 10)\n        total += last\n    return total\n\n\nprint(digit_total(90817263))",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_scoreboard_position",
+  "language": "python",
+  "code": "from bisect import bisect_right\n\n\nclass Scoreboard:\n    def __init__(self, ordered_scores):\n        # scores arrive already in ascending order\n        self.scores = ordered_scores\n\n    def position(self, score):\n        above = len(self.scores) - bisect_right(self.scores, score)\n        return above + 1\n\n\nboard = Scoreboard([10, 25, 31, 47, 60])\nprint(board.position(31))",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_rectangle_shapes",
+  "language": "python",
+  "code": "import math\n\n\ndef shapes_for(area):\n    # how many width x height rectangles with whole number sides\n    count = 0\n    for width in range(1, math.isqrt(area) + 1):\n        if area % width == 0:\n            count += 1\n    return count",
+  "time": [
+   "O(√n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_best_trade",
+  "language": "python",
+  "code": "def best_trade(prices):\n    lowest = prices[0]\n    gain = 0\n    for p in prices:\n        lowest = min(lowest, p)\n        gain = max(gain, p - lowest)\n    return gain\n\n\nprint(best_trade([7, 1, 5, 3, 6, 4]))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_class_rosters",
+  "language": "python",
+  "code": "from collections import defaultdict\n\n\ndef by_year(pupils):\n    rosters = defaultdict(list)\n    for name, year in pupils:\n        rosters[year].append(name)\n    return dict(rosters)",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_marble_tray",
+  "language": "python",
+  "code": "def organise(marbles):\n    # 0 = red, 1 = white, 2 = blue\n    low, mid, high = 0, 0, len(marbles) - 1\n    while mid <= high:\n        if marbles[mid] == 0:\n            marbles[low], marbles[mid] = marbles[mid], marbles[low]\n            low += 1\n            mid += 1\n        elif marbles[mid] == 2:\n            marbles[mid], marbles[high] = marbles[high], marbles[mid]\n            high -= 1\n        else:\n            mid += 1\n    return marbles",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_playlist_repeats",
+  "language": "python",
+  "code": "class Track:\n    def __init__(self, title, after=None):\n        self.title = title\n        self.after = after\n\n\ndef never_ends(first):\n    tortoise = hare = first\n    while hare and hare.after:\n        tortoise = tortoise.after\n        hare = hare.after.after\n        if tortoise is hare:\n            return True\n    return False",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_receipt_stack",
+  "language": "python",
+  "code": "def tally(receipts):\n    # add the first one, then let the function handle the rest\n    if not receipts:\n        return 0\n    return receipts[0] + tally(receipts[1:])\n\n\nassert tally([3, 4, 5]) == 12",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n²)",
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_podium_place",
+  "language": "python",
+  "code": "def nth_best(scores, place):\n    ranking = sorted(scores, reverse=True)\n    return ranking[place - 1]\n\n\nprint(nth_best([55, 91, 78, 62], 2))",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_helpdesk_queue",
+  "language": "python",
+  "code": "import heapq\n\n\ndef serve_in_order(tickets):\n    waiting = []\n    for priority, who in tickets:\n        heapq.heappush(waiting, (priority, who))\n    served = []\n    while waiting:\n        served.append(heapq.heappop(waiting)[1])\n    return served",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_sensor_dropouts",
+  "language": "python",
+  "code": "def clean(readings):\n    # -1 means the sensor did not answer\n    while -1 in readings:\n        readings.remove(-1)\n    return readings\n\n\nprint(clean([4, -1, 7, -1, -1, 2]))",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_league_fixtures",
+  "language": "python",
+  "code": "from itertools import combinations\n\n\ndef fixtures(teams):\n    return list(combinations(teams, 2))\n\n\nfor home, away in fixtures([\"Owls\", \"Foxes\", \"Bears\"]):\n    print(home, \"v\", away)",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n²)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_widest_spread",
+  "language": "python",
+  "code": "def widest_spread(points):\n    best = 0.0\n    for i in range(len(points)):\n        x1, y1 = points[i]\n        for j in range(i + 1, len(points)):\n            x2, y2 = points[j]\n            d = ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5\n            if d > best:\n                best = d\n    return best",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_combo_menu",
+  "language": "python",
+  "code": "def combo_prices(menu):\n    combos = []\n    for i, first in enumerate(menu):\n        for second in menu[i + 1:]:\n            combos.append(first + second)\n    combos.sort()\n    return combos\n\n\nprint(combo_prices([4, 9, 2, 7]))",
+  "time": [
+   "O(n² log n)"
+  ],
+  "space": [
+   "O(n²)"
+  ]
+ },
+ {
+  "name": "py_hot_streak",
+  "language": "python",
+  "code": "def best_streak_score(points):\n    best = points[0]\n    size = len(points)\n    for start in range(size):\n        for end in range(start + 1, size + 1):\n            best = max(best, sum(points[start:end]))\n    return best",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_backpack_picks",
+  "language": "python",
+  "code": "def pack(items, room):\n    \"\"\"items: list of (weight, value) tuples\"\"\"\n    def choose(index, space):\n        if index == len(items):\n            return 0\n        weight, value = items[index]\n        result = choose(index + 1, space)\n        if weight <= space:\n            result = max(result, value + choose(index + 1, space - weight))\n        return result\n\n    return choose(0, room)",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_courier_round",
+  "language": "python",
+  "code": "def shortest_round(dist):\n    # start and finish at stop 0\n    def visit(here, left):\n        if not left:\n            return dist[here][0]\n        best = float(\"inf\")\n        for stop in left:\n            rest = [s for s in left if s != stop]\n            best = min(best, dist[here][stop] + visit(stop, rest))\n        return best\n\n    return visit(0, list(range(1, len(dist))))",
+  "time": [
+   "O(n!)"
+  ],
+  "space": [
+   "O(n)",
+   "O(n²)"
+  ]
+ },
+ {
+  "name": "py_fruit_crate",
+  "language": "python",
+  "code": "from collections import deque\n\n\ndef minutes_to_spoil(crate):\n    height, width = len(crate), len(crate[0])\n    spreading = deque()\n    fresh = 0\n    for r in range(height):\n        for c in range(width):\n            if crate[r][c] == 2:\n                spreading.append((r, c, 0))\n            elif crate[r][c] == 1:\n                fresh += 1\n    last = 0\n    while spreading:\n        r, c, t = spreading.popleft()\n        last = t\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            y, x = r + dr, c + dc\n            if 0 <= y < height and 0 <= x < width and crate[y][x] == 1:\n                crate[y][x] = 2\n                fresh -= 1\n                spreading.append((y, x, t + 1))\n    return last if fresh == 0 else -1",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)"
+  ]
+ },
+ {
+  "name": "py_cinema_ticket",
+  "language": "python",
+  "code": "def locate_seat(hall, ticket):\n    for row_no, row in enumerate(hall):\n        for col_no, code in enumerate(row):\n            if code == ticket:\n                return row_no, col_no\n    return None",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_task_deadlock",
+  "language": "python",
+  "code": "def has_deadlock(waits_on):\n    # waits_on maps each task to the tasks it needs first\n    state = {}\n\n    def explore(task):\n        state[task] = \"open\"\n        for other in waits_on.get(task, []):\n            if state.get(other) == \"open\":\n                return True\n            if other not in state and explore(other):\n                return True\n        state[task] = \"closed\"\n        return False\n\n    return any(explore(t) for t in waits_on if t not in state)",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(n)",
+   "O(V + E)"
+  ]
+ },
+ {
+  "name": "py_vowel_meter",
+  "language": "python",
+  "code": "def count_vowels(sentence):\n    total = 0\n    for letter in sentence:\n        if letter in \"aeiouAEIOU\":\n            total += 1\n    return total\n\n\nprint(count_vowels(\"Hello there, World\"))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_binder_pages",
+  "language": "python",
+  "code": "def bind(pages):\n    # pages: one short list of lines per page\n    return sum(pages, [])\n\n\nbook = bind([[\"intro\"], [\"body\", \"more body\"], [\"end\"]])\nprint(book)",
+  "time": [
+   "O(n²)"
+  ],
+  "space": []
+ },
+ {
+  "name": "js_day_of_year",
+  "language": "javascript",
+  "code": "const LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];\n\nfunction dayNumber(month, day) {\n  let total = day;\n  for (let m = 0; m < month - 1; m++) {\n    total += LENGTHS[m];\n  }\n  return total;\n}\n\nconsole.log(dayNumber(3, 14));",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_factorial_tail",
+  "language": "javascript",
+  "code": "// how many zeros sit at the end of n factorial?\nfunction endingZeros(n) {\n  let zeros = 0;\n  for (let step = 5; step <= n; step *= 5) {\n    zeros += Math.floor(n / step);\n  }\n  return zeros;\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_gear_pieces",
+  "language": "javascript",
+  "code": "function breakDown(teeth) {\n  const pieces = [];\n  let d = 2;\n  while (d * d <= teeth) {\n    if (teeth % d === 0) {\n      pieces.push(d);\n      teeth /= d;\n    } else {\n      d++;\n    }\n  }\n  if (teeth > 1) pieces.push(teeth);\n  return pieces;\n}\n\nconsole.log(breakDown(360));",
+  "time": [
+   "O(√n)"
+  ],
+  "space": []
+ },
+ {
+  "name": "js_tidy_brackets",
+  "language": "javascript",
+  "code": "const isTidy = (text) => {\n  const partner = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n  const open = [];\n  for (const ch of text) {\n    if (\"([{\".includes(ch)) open.push(ch);\n    else if (ch in partner && open.pop() !== partner[ch]) return false;\n  }\n  return open.length === 0;\n};",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_toy_boxes",
+  "language": "javascript",
+  "code": "function unpack(box, out = []) {\n  for (const thing of box) {\n    if (Array.isArray(thing)) {\n      unpack(thing, out);\n    } else {\n      out.push(thing);\n    }\n  }\n  return out;\n}\n\nconsole.log(unpack([\"car\", [\"kite\", [\"ball\"]], \"drum\"]));",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_secret_readings",
+  "language": "javascript",
+  "code": "// A=1 ... Z=26, how many messages could this digit string be?\nfunction countReadings(digits) {\n  const ways = new Array(digits.length + 1).fill(0);\n  ways[0] = 1;\n  for (let i = 1; i <= digits.length; i++) {\n    for (let len = 1; len <= 2 && len <= i; len++) {\n      const chunk = Number(digits.slice(i - len, i));\n      if (String(chunk).length === len && chunk >= 1 && chunk <= 26) {\n        ways[i] += ways[i - len];\n      }\n    }\n  }\n  return ways[digits.length];\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_user_lookup",
+  "language": "javascript",
+  "code": "const indexById = (users) =>\n  users.reduce((lookup, user) => {\n    return { ...lookup, [user.id]: user.name };\n  }, {});\n\nconsole.log(indexById([{ id: \"a1\", name: \"Ana\" }, { id: \"b2\", name: \"Ben\" }]));",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_expired_coupons",
+  "language": "javascript",
+  "code": "function dropExpired(coupons, today) {\n  for (let i = coupons.length - 1; i >= 0; i--) {\n    if (coupons[i].expires < today) {\n      coupons.splice(i, 1);\n    }\n  }\n  return coupons;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_word_shelf",
+  "language": "javascript",
+  "code": "function arrange(words) {\n  return [...words].sort((a, b) => a.length - b.length || a.localeCompare(b));\n}\n\nconsole.log(arrange([\"pear\", \"fig\", \"banana\", \"kiwi\"]));",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_profit_stretch",
+  "language": "javascript",
+  "code": "function bestRun(a, lo = 0, hi = a.length - 1) {\n  if (lo === hi) return a[lo];\n  const mid = (lo + hi) >> 1;\n  let left = -Infinity;\n  let right = -Infinity;\n  let sum = 0;\n  for (let i = mid; i >= lo; i--) left = Math.max(left, (sum += a[i]));\n  sum = 0;\n  for (let i = mid + 1; i <= hi; i++) right = Math.max(right, (sum += a[i]));\n  return Math.max(bestRun(a, lo, mid), bestRun(a, mid + 1, hi), left + right);\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "js_school_lockers",
+  "language": "javascript",
+  "code": "function openLockers(count) {\n  const open = new Array(count + 1).fill(false);\n  for (let student = 1; student <= count; student++) {\n    for (let locker = student; locker <= count; locker += student) {\n      open[locker] = !open[locker];\n    }\n  }\n  return open.filter(Boolean).length;\n}\n\nconsole.log(openLockers(100));",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_closest_neighbour",
+  "language": "javascript",
+  "code": "function neighbourGaps(points) {\n  return points.map((p) => {\n    const gaps = points.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]));\n    gaps.sort((a, b) => a - b);\n    return gaps[1];\n  });\n}",
+  "time": [
+   "O(n² log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_times_sheet",
+  "language": "javascript",
+  "code": "function timesSheet(rows, cols) {\n  const sheet = [];\n  for (let r = 1; r <= rows; r++) {\n    const cells = [];\n    for (let c = 1; c <= cols; c++) cells.push(r * c);\n    sheet.push(cells);\n  }\n  return sheet;\n}\n\nconsole.table(timesSheet(5, 8));",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_two_teams",
+  "language": "javascript",
+  "code": "// rivals[i] lists everyone player i cannot share a team with\nfunction canSplit(rivals) {\n  const team = new Array(rivals.length).fill(0);\n  for (let s = 0; s < rivals.length; s++) {\n    if (team[s] !== 0) continue;\n    team[s] = 1;\n    const line = [s];\n    for (let head = 0; head < line.length; head++) {\n      const p = line[head];\n      for (const q of rivals[p]) {\n        if (team[q] === team[p]) return false;\n        if (team[q] === 0) {\n          team[q] = -team[p];\n          line.push(q);\n        }\n      }\n    }\n  }\n  return true;\n}",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(n)",
+   "O(V + E)"
+  ]
+ },
+ {
+  "name": "js_echo_word",
+  "language": "javascript",
+  "code": "function isMirror(s, i, j) {\n  while (i < j) {\n    if (s[i++] !== s[j--]) return false;\n  }\n  return true;\n}\n\nfunction longestEcho(s) {\n  let best = 0;\n  for (let i = 0; i < s.length; i++) {\n    for (let j = i; j < s.length; j++) {\n      if (isMirror(s, i, j)) best = Math.max(best, j - i + 1);\n    }\n  }\n  return best;\n}",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_report_card",
+  "language": "java",
+  "code": "static char letterFor(int score) {\n    if (score >= 90) return 'A';\n    if (score >= 75) return 'B';\n    if (score >= 60) return 'C';\n    return 'F';\n}",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_headline_flip",
+  "language": "java",
+  "code": "static String flipOrder(String line) {\n    String[] words = line.trim().split(\"\\\\s+\");\n    StringBuilder sb = new StringBuilder();\n    for (int i = words.length - 1; i >= 0; i--) {\n        sb.append(words[i]);\n        if (i > 0) sb.append(' ');\n    }\n    return sb.toString();\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "java_impact_score",
+  "language": "java",
+  "code": "static int impactScore(int[] citations) {\n    java.util.Arrays.sort(citations);\n    int h = 0;\n    for (int i = citations.length - 1; i >= 0; i--) {\n        if (citations[i] > h) h++;\n        else break;\n    }\n    return h;\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(log n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_basket_total",
+  "language": "java",
+  "code": "static int basketTotal(java.util.LinkedList<Integer> basket) {\n    int total = 0;\n    for (int i = 0; i < basket.size(); i++) {\n        total += basket.get(i);\n    }\n    return total;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_hiking_pack",
+  "language": "java",
+  "code": "class HikingPack {\n    int bestValue(int[] weight, int[] value, int limit) {\n        int n = weight.length;\n        int[][] t = new int[n + 1][limit + 1];\n        for (int i = 1; i <= n; i++) {\n            for (int w = 0; w <= limit; w++) {\n                t[i][w] = t[i - 1][w];\n                if (weight[i - 1] <= w) {\n                    int with = t[i - 1][w - weight[i - 1]] + value[i - 1];\n                    t[i][w] = Math.max(t[i][w], with);\n                }\n            }\n        }\n        return t[n][limit];\n    }\n}",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)"
+  ]
+ },
+ {
+  "name": "java_sheet_workshop",
+  "language": "java",
+  "code": "// d holds the sizes of a chain of sheets: sheet i is d[i] x d[i+1]\nstatic long cheapestOrder(int[] d) {\n    int n = d.length - 1;\n    long[][] cost = new long[n][n];\n    for (int len = 2; len <= n; len++) {\n        for (int i = 0; i + len <= n; i++) {\n            int j = i + len - 1;\n            cost[i][j] = Long.MAX_VALUE;\n            for (int k = i; k < j; k++) {\n                long c = cost[i][k] + cost[k + 1][j] + (long) d[i] * d[k + 1] * d[j + 1];\n                cost[i][j] = Math.min(cost[i][j], c);\n            }\n        }\n    }\n    return cost[0][n - 1];\n}",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(n²)"
+  ]
+ },
+ {
+  "name": "java_heatwave_peaks",
+  "language": "java",
+  "code": "static int[] peaks(int[] heat, int span) {\n    int[] out = new int[heat.length - span + 1];\n    java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>();\n    for (int i = 0; i < heat.length; i++) {\n        while (!q.isEmpty() && heat[q.peekLast()] <= heat[i]) q.pollLast();\n        q.addLast(i);\n        if (q.peekFirst() <= i - span) q.pollFirst();\n        if (i >= span - 1) out[i - span + 1] = heat[q.peekFirst()];\n    }\n    return out;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "java_skyline_picks",
+  "language": "java",
+  "code": "public class Climb {\n    static int tallest(int[] h, int i, int last) {\n        if (i == h.length) return 0;\n        int best = tallest(h, i + 1, last);\n        if (h[i] > last) {\n            best = Math.max(best, 1 + tallest(h, i + 1, h[i]));\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        int[] heights = {3, 1, 4, 2, 5};\n        System.out.println(tallest(heights, 0, Integer.MIN_VALUE));\n    }\n}",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "cpp_locker_code",
+  "language": "cpp",
+  "code": "bool isAllowed(long long code) {\n    if (code < 2) return false;\n    if (code < 4) return true;\n    if (code % 2 == 0 || code % 3 == 0) return false;\n    for (long long f = 5; f * f <= code; f += 6) {\n        if (code % f == 0 || code % (f + 2) == 0) return false;\n    }\n    return true;\n}",
+  "time": [
+   "O(√n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_yearbook_count",
+  "language": "cpp",
+  "code": "#include <algorithm>\n#include <vector>\n\nint timesSeen(const std::vector<int>& years, int year) {\n    // years is kept in increasing order\n    auto first = std::lower_bound(years.begin(), years.end(), year);\n    auto last = std::upper_bound(first, years.end(), year);\n    return static_cast<int>(last - first);\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_valley_water",
+  "language": "cpp",
+  "code": "#include <algorithm>\n#include <vector>\n\nint heldWater(const std::vector<int>& wall) {\n    int l = 0, r = static_cast<int>(wall.size()) - 1;\n    int leftTop = 0, rightTop = 0, water = 0;\n    while (l < r) {\n        if (wall[l] < wall[r]) {\n            leftTop = std::max(leftTop, wall[l]);\n            water += leftTop - wall[l++];\n        } else {\n            rightTop = std::max(rightTop, wall[r]);\n            water += rightTop - wall[r--];\n        }\n    }\n    return water;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_river_ferry",
+  "language": "cpp",
+  "code": "#include <algorithm>\n#include <vector>\n\n// each ferry takes at most two people\nint ferries(std::vector<int>& weights, int limit) {\n    std::sort(weights.begin(), weights.end());\n    int i = 0, j = static_cast<int>(weights.size()) - 1, trips = 0;\n    while (i <= j) {\n        if (weights[i] + weights[j] <= limit) ++i;\n        --j;\n        ++trips;\n    }\n    return trips;\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(log n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_sunset_view",
+  "language": "cpp",
+  "code": "#include <algorithm>\n#include <vector>\n\n// a building sees the sunset if nothing to its west is as tall\nint withView(const std::vector<int>& floors) {\n    int total = 0;\n    for (auto it = floors.begin(); it != floors.end(); ++it) {\n        bool blocked = std::any_of(it + 1, floors.end(),\n                                   [&](int other) { return other >= *it; });\n        if (!blocked) total++;\n    }\n    return total;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_island_shoreline",
+  "language": "cpp",
+  "code": "#include <string>\n#include <vector>\n\nint shoreline(const std::vector<std::string>& chart) {\n    int edges = 0;\n    for (size_t r = 0; r < chart.size(); ++r) {\n        for (size_t c = 0; c < chart[r].size(); ++c) {\n            if (chart[r][c] != '#') continue;\n            edges += 4;\n            if (r > 0 && chart[r - 1][c] == '#') edges -= 2;\n            if (c > 0 && chart[r][c - 1] == '#') edges -= 2;\n        }\n    }\n    return edges;\n}",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_royal_seating",
+  "language": "cpp",
+  "code": "#include <vector>\n\nclass Court {\n    int n = 0;\n    std::vector<bool> col, down, up;\n\n    int place(int row) {\n        if (row == n) return 1;\n        int total = 0;\n        for (int c = 0; c < n; ++c) {\n            if (col[c] || down[row + c] || up[row - c + n - 1]) continue;\n            col[c] = down[row + c] = up[row - c + n - 1] = true;\n            total += place(row + 1);\n            col[c] = down[row + c] = up[row - c + n - 1] = false;\n        }\n        return total;\n    }\n\npublic:\n    int arrangements(int size) {\n        n = size;\n        col.assign(n, false);\n        down.assign(2 * n, false);\n        up.assign(2 * n, false);\n        return place(0);\n    }\n};",
+  "time": [
+   "O(n!)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "ts_unpaid_balance",
+  "language": "typescript",
+  "code": "interface Order {\n  total: number;\n  paid: boolean;\n}\n\nfunction outstanding(orders: Order[]): number {\n  let due = 0;\n  for (const o of orders) {\n    if (!o.paid) due += o.total;\n  }\n  return due;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "ts_race_podium",
+  "language": "typescript",
+  "code": "type Racer = { name: string; seconds: number };\n\nconst podium = (racers: Racer[]): string[] =>\n  [...racers]\n    .sort((a, b) => a.seconds - b.seconds)\n    .slice(0, 3)\n    .map((r) => r.name);",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "ts_station_twin",
+  "language": "typescript",
+  "code": "class Station {\n  links: Station[] = [];\n  id: number;\n  constructor(id: number) {\n    this.id = id;\n  }\n}\n\nfunction duplicate(start: Station): Station {\n  const made = new Map<Station, Station>();\n  const copy = (s: Station): Station => {\n    const known = made.get(s);\n    if (known) return known;\n    const twin = new Station(s.id);\n    made.set(s, twin);\n    for (const next of s.links) twin.links.push(copy(next));\n    return twin;\n  };\n  return copy(start);\n}",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(V + E)",
+   "O(n)"
+  ]
+ },
+ {
+  "name": "ts_road_trip",
+  "language": "typescript",
+  "code": "// roads[a][b] === 1 when there is a direct road between town a and town b\nfunction canDrive(roads: number[][], from: number, to: number): boolean {\n  const seen = new Set<number>([from]);\n  const todo = [from];\n  while (todo.length > 0) {\n    const town = todo.pop()!;\n    if (town === to) return true;\n    for (let next = 0; next < roads.length; next++) {\n      if (roads[town][next] === 1 && !seen.has(next)) {\n        seen.add(next);\n        todo.push(next);\n      }\n    }\n  }\n  return false;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "ts_family_walk",
+  "language": "typescript",
+  "code": "interface Person {\n  left?: Person;\n  right?: Person;\n}\n\nfunction longestWalk(root?: Person): number {\n  let widest = 0;\n  function depth(node?: Person): number {\n    if (!node) return 0;\n    const a = depth(node.left);\n    const b = depth(node.right);\n    widest = Math.max(widest, a + b);\n    return 1 + Math.max(a, b);\n  }\n  depth(root);\n  return widest;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "go_partner_scores",
+  "language": "go",
+  "code": "func others(nums []int) []int {\n\tres := make([]int, len(nums))\n\tacc := 1\n\tfor i := range nums {\n\t\tres[i] = acc\n\t\tacc *= nums[i]\n\t}\n\tacc = 1\n\tfor i := len(nums) - 1; i >= 0; i-- {\n\t\tres[i] *= acc\n\t\tacc *= nums[i]\n\t}\n\treturn res\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "go_trail_summit",
+  "language": "go",
+  "code": "// heights rise to a single top and then only fall\nfunc summit(h []int) int {\n\tlo, hi := 0, len(h)-1\n\tfor lo < hi {\n\t\tmid := (lo + hi) / 2\n\t\tif h[mid] < h[mid+1] {\n\t\t\tlo = mid + 1\n\t\t} else {\n\t\t\thi = mid\n\t\t}\n\t}\n\treturn lo\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "go_ring_road",
+  "language": "go",
+  "code": "func startingPump(fuel, cost []int) int {\n\tn := len(fuel)\n\tfor s := 0; s < n; s++ {\n\t\ttank, done := 0, 0\n\t\tfor ; done < n; done++ {\n\t\t\ti := (s + done) % n\n\t\t\ttank += fuel[i] - cost[i]\n\t\t\tif tank < 0 {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif done == n {\n\t\t\treturn s\n\t\t}\n\t}\n\treturn -1\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "go_fragile_cables",
+  "language": "go",
+  "code": "func fragile(n int, cables [][2]int) [][2]int {\n\tnet := make([][]int, n)\n\tfor _, c := range cables {\n\t\tnet[c[0]] = append(net[c[0]], c[1])\n\t\tnet[c[1]] = append(net[c[1]], c[0])\n\t}\n\tfound, low := make([]int, n), make([]int, n)\n\tclock := 0\n\tout := [][2]int{}\n\tvar dive func(u, from int)\n\tdive = func(u, from int) {\n\t\tclock++\n\t\tfound[u], low[u] = clock, clock\n\t\tfor _, v := range net[u] {\n\t\t\tif found[v] == 0 {\n\t\t\t\tdive(v, u)\n\t\t\t\tlow[u] = min(low[u], low[v])\n\t\t\t\tif low[v] > found[u] {\n\t\t\t\t\tout = append(out, [2]int{u, v})\n\t\t\t\t}\n\t\t\t} else if v != from {\n\t\t\t\tlow[u] = min(low[u], found[v])\n\t\t\t}\n\t\t}\n\t}\n\tfor i := 0; i < n; i++ {\n\t\tif found[i] == 0 {\n\t\t\tdive(i, -1)\n\t\t}\n\t}\n\treturn out\n}",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(V + E)",
+   "O(n)"
+  ]
+ },
+ {
+  "name": "go_target_maker",
+  "language": "go",
+  "code": "package main\n\nimport \"fmt\"\n\nfunc reachable(nums []int, i, acc, goal int) bool {\n\tif i == len(nums) {\n\t\treturn acc == goal\n\t}\n\treturn reachable(nums, i+1, acc+nums[i], goal) ||\n\t\treachable(nums, i+1, acc*nums[i], goal)\n}\n\nfunc main() {\n\tfmt.Println(reachable([]int{3, 4, 2, 5}, 1, 3, 19))\n}",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "rust_paint_room",
+  "language": "rust",
+  "code": "struct Room {\n    width: f64,\n    length: f64,\n}\n\nimpl Room {\n    fn paint_litres(&self, height: f64) -> f64 {\n        let walls = 2.0 * (self.width + self.length) * height;\n        walls / 10.0\n    }\n}",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "rust_even_squares",
+  "language": "rust",
+  "code": "fn even_square_total(values: &[i64]) -> i64 {\n    values.iter().filter(|&&x| x % 2 == 0).map(|&x| x * x).sum()\n}\n\nfn main() {\n    println!(\"{}\", even_square_total(&[1, 2, 3, 4]));\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "rust_free_badge",
+  "language": "rust",
+  "code": "fn next_free_badge(taken: &mut Vec<u32>) -> u32 {\n    taken.sort_unstable();\n    let mut want = 1;\n    for &id in taken.iter() {\n        if id == want {\n            want += 1;\n        }\n    }\n    want\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(log n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "rust_party_circle",
+  "language": "rust",
+  "code": "fn last_player(players: usize, skip: usize) -> usize {\n    let mut circle: Vec<usize> = (1..=players).collect();\n    let mut at = 0;\n    while circle.len() > 1 {\n        at = (at + skip - 1) % circle.len();\n        circle.remove(at);\n    }\n    circle[0]\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "rust_rabbit_months",
+  "language": "rust",
+  "code": "type Grid = [[u64; 2]; 2];\n\nfn mix(a: Grid, b: Grid) -> Grid {\n    let mut out = [[0u64; 2]; 2];\n    for i in 0..2 {\n        for j in 0..2 {\n            out[i][j] = (a[i][0] * b[0][j] + a[i][1] * b[1][j]) % 1_000_000_007;\n        }\n    }\n    out\n}\n\nfn raise(base: Grid, months: u64) -> Grid {\n    if months == 0 {\n        return [[1, 0], [0, 1]];\n    }\n    let half = raise(mix(base, base), months / 2);\n    if months % 2 == 1 { mix(half, base) } else { half }\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "py_gradebook_mean",
+  "language": "python",
+  "code": "class Gradebook:\n    def __init__(self):\n        self.marks = []\n\n    def record(self, mark):\n        self.marks.append(mark)\n\n    def class_average(self):\n        if not self.marks:\n            return 0.0\n        return sum(self.marks) / len(self.marks)\n\n\nbook = Gradebook()\nfor m in (72, 88, 95):\n    book.record(m)\nprint(book.class_average())",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)",
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_postage_band",
+  "language": "python",
+  "code": "BANDS = [(100, 1.20), (250, 1.95), (500, 2.70), (1000, 3.85)]\n\n\ndef postage(grams):\n    for limit, price in BANDS:\n        if grams <= limit:\n            return price\n    return 6.50\n\n\nprint(postage(320))",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_empty_slots_to_end",
+  "language": "python",
+  "code": "def push_blanks_back(shelf):\n    write = 0\n    for read in range(len(shelf)):\n        if shelf[read] != 0:\n            shelf[write], shelf[read] = shelf[read], shelf[write]\n            write += 1\n    return shelf\n\n\nprint(push_blanks_back([0, 4, 0, 9, 1]))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_flip_seating_chart",
+  "language": "python",
+  "code": "def swap_axes(chart):\n    \"\"\"Rows become columns. The chart may be any rectangle.\"\"\"\n    height = len(chart)\n    width = len(chart[0])\n    flipped = [[None] * height for _ in range(width)]\n    for r in range(height):\n        for c in range(width):\n            flipped[c][r] = chart[r][c]\n    return flipped",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_election_winner",
+  "language": "python",
+  "code": "def winner(ballots):\n    pick, lead = None, 0\n    for name in ballots:\n        if lead == 0:\n            pick = name\n        lead += 1 if name == pick else -1\n    # make sure they really have more than half\n    if ballots.count(pick) * 2 > len(ballots):\n        return pick\n    return None\n\n\nprint(winner([\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"]))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_letter_tiles",
+  "language": "python",
+  "code": "def can_respell(first, second):\n    # ignore spaces and capitals\n    a = first.replace(\" \", \"\").lower()\n    b = second.replace(\" \", \"\").lower()\n    if len(a) != len(b):\n        return False\n    return sorted(a) == sorted(b)\n\n\nprint(can_respell(\"Dormitory\", \"Dirty room\"))",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_number_triangle",
+  "language": "python",
+  "code": "def triangle(height):\n    rows = []\n    for level in range(height):\n        row = [1] * (level + 1)\n        for k in range(1, level):\n            row[k] = rows[level - 1][k - 1] + rows[level - 1][k]\n        rows.append(row)\n    return rows\n\n\nfor line in triangle(5):\n    print(line)",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n²)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_shift_carousel",
+  "language": "python",
+  "code": "def _turn(items, i, j):\n    while i < j:\n        items[i], items[j] = items[j], items[i]\n        i += 1\n        j -= 1\n\n\ndef rotate_right(items, steps):\n    size = len(items)\n    if size == 0:\n        return items\n    steps %= size\n    _turn(items, 0, size - 1)\n    _turn(items, 0, steps - 1)\n    _turn(items, steps, size - 1)\n    return items\n\n\nprint(rotate_right([1, 2, 3, 4, 5], 2))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_tile_staircase",
+  "language": "python",
+  "code": "def rings_needed(n):\n    \"\"\"Ring k of the patio uses 2k - 1 slabs. How many rings until n slabs are used up?\"\"\"\n    used = 0\n    slabs = 1\n    rings = 0\n    while used < n:\n        used += slabs\n        slabs += 2\n        rings += 1\n    return rings\n\n\nprint(rings_needed(50))",
+  "time": [
+   "O(√n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_print_jobs",
+  "language": "python",
+  "code": "def run_printer(jobs):\n    pending = list(jobs)\n    log = []\n    clock = 0\n    while pending:\n        name, pages = pending.pop(0)\n        clock += pages\n        log.append((name, clock))\n    return log\n\n\nprint(run_printer([(\"cv\", 2), (\"thesis\", 40), (\"map\", 1)]))",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_confetti_rounds",
+  "language": "python",
+  "code": "def total_throws(n):\n    throws = 0\n    crowd = n\n    while crowd > 0:\n        for person in range(crowd):\n            throws += 1\n        crowd //= 2  # half of them go home\n    return throws\n\n\nprint(total_throws(64))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_tallest_reading",
+  "language": "python",
+  "code": "def peak(data, lo, hi):\n    if lo == hi:\n        return data[lo]\n    mid = (lo + hi) // 2\n    left = peak(data, lo, mid)\n    right = peak(data, mid + 1, hi)\n    return left if left > right else right\n\n\ntemps = [12, 19, 7, 23, 16]\nprint(peak(temps, 0, len(temps) - 1))",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "py_quilt_patches",
+  "language": "python",
+  "code": "def count_patches(side):\n    # side is a power of two\n    if side == 1:\n        return 1\n    half = side // 2\n    total = 0\n    for corner in (\"nw\", \"ne\", \"sw\", \"se\"):\n        total += count_patches(half)\n    return total\n\n\nprint(count_patches(8))",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "py_card_ends",
+  "language": "python",
+  "code": "def best_margin(cards):\n    \"\"\"Two players take a card from either end; how far ahead can the first one finish?\"\"\"\n    def play(lo, hi):\n        if lo == hi:\n            return cards[lo]\n        take_left = cards[lo] - play(lo + 1, hi)\n        take_right = cards[hi] - play(lo, hi - 1)\n        return max(take_left, take_right)\n\n    return play(0, len(cards) - 1)\n\n\nprint(best_margin([4, 9, 2, 7]))",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_next_in_line",
+  "language": "python",
+  "code": "def first_ticket(queue):\n    for number in queue:\n        return number + 1000\n    return None\n\n\nprint(first_ticket([7, 8, 9]))",
+  "time": [
+   "O(1)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_typo_distance",
+  "language": "python",
+  "code": "def typo_distance(typed, wanted):\n    n, m = len(typed), len(wanted)\n    grid = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        grid[i][0] = i\n    for j in range(m + 1):\n        grid[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if typed[i - 1] == wanted[j - 1] else 1\n            grid[i][j] = min(grid[i - 1][j] + 1,\n                             grid[i][j - 1] + 1,\n                             grid[i - 1][j - 1] + cost)\n    return grid[n][m]\n\n\nprint(typo_distance(\"recieve\", \"receive\"))",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)"
+  ]
+ },
+ {
+  "name": "py_robot_routes",
+  "language": "python",
+  "code": "from functools import lru_cache\n\n\ndef count_routes(rows, cols):\n    \"\"\"The robot can only step right or down.\"\"\"\n    @lru_cache(maxsize=None)\n    def walk(r, c):\n        if r == rows - 1 or c == cols - 1:\n            return 1\n        return walk(r + 1, c) + walk(r, c + 1)\n\n    return walk(0, 0)\n\n\nprint(count_routes(3, 7))",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n·m)"
+  ]
+ },
+ {
+  "name": "py_room_clashes",
+  "language": "python",
+  "code": "def clashes(bookings):\n    \"\"\"bookings: (start, end) pairs for one meeting room\"\"\"\n    bad = 0\n    for i, (s1, e1) in enumerate(bookings):\n        for j in range(i):\n            s2, e2 = bookings[j]\n            if s1 < e2 and s2 < e1:\n                bad += 1\n    return bad\n\n\nprint(clashes([(9, 11), (10, 12), (12, 13)]))",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_dial_sequence",
+  "language": "python",
+  "code": "def dial_positions(n):\n    \"\"\"Readings of an n-switch panel where neighbours differ by one switch.\"\"\"\n    return [i ^ (i >> 1) for i in range(1 << n)]\n\n\nfor code in dial_positions(3):\n    print(format(code, \"03b\"))",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(2ⁿ)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "py_three_price_bundle",
+  "language": "python",
+  "code": "def closest_bundle(prices, budget):\n    ranked = sorted(prices)\n    best = sum(ranked[:3])\n    for i in range(len(ranked) - 2):\n        left, right = i + 1, len(ranked) - 1\n        while left < right:\n            total = ranked[i] + ranked[left] + ranked[right]\n            if abs(budget - total) < abs(budget - best):\n                best = total\n            if total < budget:\n                left += 1\n            elif total > budget:\n                right -= 1\n            else:\n                return total\n    return best\n\n\nprint(closest_bundle([12, 3, 45, 7, 20], 40))",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "py_airfare_board",
+  "language": "python",
+  "code": "import heapq\n\n\ndef cheapest_first(fares):\n    # fares[a][b] is the price from city a to city b (square table)\n    cities = len(fares)\n    board = []\n    for a in range(cities):\n        for b in range(cities):\n            heapq.heappush(board, (fares[a][b], a, b))\n    listing = []\n    while board:\n        listing.append(heapq.heappop(board))\n    return listing",
+  "time": [
+   "O(n² log n)"
+  ],
+  "space": [
+   "O(n²)"
+  ]
+ },
+ {
+  "name": "py_build_chain",
+  "language": "python",
+  "code": "def longest_chain(needs):\n    \"\"\"needs: {target: [targets that must be built first]}, with no cycles\"\"\"\n    known = {}\n\n    def length(target):\n        if target not in known:\n            below = [length(d) for d in needs.get(target, [])]\n            known[target] = 1 + max(below, default=0)\n        return known[target]\n\n    return max((length(t) for t in needs), default=0)\n\n\nprint(longest_chain({\"app\": [\"ui\", \"db\"], \"ui\": [\"core\"], \"db\": [\"core\"], \"core\": []}))",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(n)",
+   "O(V + E)"
+  ]
+ },
+ {
+  "name": "js_movie_shelf",
+  "language": "javascript",
+  "code": "class Shelf {\n  constructor() {\n    this.films = [];\n  }\n\n  add(title, minutes) {\n    this.films.push({ title, minutes });\n  }\n\n  longest() {\n    let found = null;\n    for (const film of this.films) {\n      if (!found || film.minutes > found.minutes) found = film;\n    }\n    return found && found.title;\n  }\n}\n\nconst shelf = new Shelf();\nshelf.add(\"Heat\", 170);\nshelf.add(\"Up\", 96);\nconsole.log(shelf.longest());",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)",
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_secret_santa",
+  "language": "javascript",
+  "code": "// how many ways can names be drawn so that nobody gets their own?\nfunction countDraws(people) {\n  const hat = Array.from({ length: people }, (_, i) => i);\n\n  function draw(k) {\n    if (k === people) return 1;\n    let ways = 0;\n    for (let i = k; i < people; i++) {\n      if (hat[i] === k) continue;\n      [hat[k], hat[i]] = [hat[i], hat[k]];\n      ways += draw(k + 1);\n      [hat[k], hat[i]] = [hat[i], hat[k]];\n    }\n    return ways;\n  }\n\n  return draw(0);\n}\n\nconsole.log(countDraws(4));",
+  "time": [
+   "O(n!)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_spun_playlist",
+  "language": "javascript",
+  "code": "// ids were in ascending order, then the list was rotated; all are distinct\nfunction findTrack(ids, wanted) {\n  let lo = 0;\n  let hi = ids.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (ids[mid] === wanted) return mid;\n    if (ids[lo] <= ids[mid]) {\n      if (wanted >= ids[lo] && wanted < ids[mid]) hi = mid - 1;\n      else lo = mid + 1;\n    } else {\n      if (wanted > ids[mid] && wanted <= ids[hi]) lo = mid + 1;\n      else hi = mid - 1;\n    }\n  }\n  return -1;\n}\n\nconsole.log(findTrack([30, 41, 52, 7, 13, 22], 13));",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_floor_root",
+  "language": "javascript",
+  "code": "// largest whole number whose square is not above x\nfunction wholeRoot(x) {\n  let low = 0;\n  let high = x;\n  let answer = 0;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (mid * mid <= x) {\n      answer = mid;\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nconsole.log(wholeRoot(90));",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_login_bursts",
+  "language": "javascript",
+  "code": "// stamps are in ascending order (seconds)\nfunction burstPairs(stamps, gap) {\n  let pairs = 0;\n  let tail = 0;\n  for (let head = 0; head < stamps.length; head++) {\n    while (stamps[head] - stamps[tail] > gap) {\n      tail++;\n    }\n    pairs += head - tail;\n  }\n  return pairs;\n}\n\nconsole.log(burstPairs([1, 2, 3, 10, 11, 30], 2));",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_weekly_smoothing",
+  "language": "javascript",
+  "code": "const WINDOW = 7;\n\nfunction smooth(daily) {\n  const result = [];\n  for (let i = 0; i < daily.length; i++) {\n    let sum = 0;\n    let used = 0;\n    for (let j = i; j >= 0 && j > i - WINDOW; j--) {\n      sum += daily[j];\n      used++;\n    }\n    result.push(sum / used);\n  }\n  return result;\n}\n\nconsole.log(smooth([3, 5, 4, 8, 9, 2, 1, 7]));",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_growth_marks",
+  "language": "javascript",
+  "code": "function countMarks(n) {\n  let marks = 0;\n  for (let seed = 1; seed <= n; seed++) {\n    for (let size = seed; size <= n; size *= 2) {\n      marks++;\n    }\n  }\n  return marks;\n}\n\nconsole.log(countMarks(16));",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_paginate",
+  "language": "javascript",
+  "code": "export const paginate = (rows, perPage = 10) => {\n  const pages = [];\n  for (let start = 0; start < rows.length; start += perPage) {\n    pages.push(rows.slice(start, start + perPage));\n  }\n  return pages;\n};",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_invoice_names",
+  "language": "javascript",
+  "code": "function attachNames(invoices, clients) {\n  return invoices.map((inv) => {\n    const client = clients.find((c) => c.id === inv.clientId);\n    return { ...inv, name: client ? client.name : \"unknown\" };\n  });\n}\n\nconsole.log(attachNames(\n  [{ no: 101, clientId: 2 }],\n  [{ id: 1, name: \"Acme\" }, { id: 2, name: \"Globex\" }]\n));",
+  "time": [
+   "O(n·m)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "js_menu_tree",
+  "language": "javascript",
+  "code": "// keys arrive already sorted\nfunction toTree(keys) {\n  if (keys.length === 0) return null;\n  const mid = Math.floor(keys.length / 2);\n  return {\n    key: keys[mid],\n    left: toTree(keys.slice(0, mid)),\n    right: toTree(keys.slice(mid + 1)),\n  };\n}\n\nconsole.log(JSON.stringify(toTree([2, 5, 8, 11, 14])));",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "js_ruler_ticks",
+  "language": "javascript",
+  "code": "function drawTicks(from, to, out) {\n  if (to - from < 2) return;\n  const mid = Math.floor((from + to) / 2);\n  drawTicks(from, mid, out);\n  out.count += 1;\n  drawTicks(mid, to, out);\n}\n\nconst marks = { count: 0 };\ndrawTicks(0, 16, marks);\nconsole.log(marks.count);",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(log n)"
+  ]
+ },
+ {
+  "name": "js_lamp_rows",
+  "language": "javascript",
+  "code": "// ways to light a row of n lamps with no two neighbours both on\nfunction lampPatterns(n) {\n  let good = 0;\n  for (let mask = 0; mask < 1 << n; mask++) {\n    if ((mask & (mask >> 1)) === 0) good++;\n  }\n  return good;\n}\n\nconsole.log(lampPatterns(5));",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_board_diagonals",
+  "language": "java",
+  "code": "// board is square\nstatic int crossSum(int[][] board) {\n    int n = board.length;\n    int total = 0;\n    for (int i = 0; i < n; i++) {\n        total += board[i][i];\n        total += board[i][n - 1 - i];\n    }\n    if (n % 2 == 1) {\n        total -= board[n / 2][n / 2];\n    }\n    return total;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_shift_planner",
+  "language": "java",
+  "code": "class Planner {\n    private int best = Integer.MAX_VALUE;\n\n    // cost[w][s]: what it costs to give worker w shift s\n    int cheapest(int[][] cost) {\n        int[] shift = new int[cost.length];\n        for (int i = 0; i < shift.length; i++) shift[i] = i;\n        assign(cost, shift, 0, 0);\n        return best;\n    }\n\n    private void assign(int[][] cost, int[] shift, int worker, int spent) {\n        if (worker == shift.length) {\n            best = Math.min(best, spent);\n            return;\n        }\n        for (int i = worker; i < shift.length; i++) {\n            int t = shift[worker]; shift[worker] = shift[i]; shift[i] = t;\n            assign(cost, shift, worker + 1, spent + cost[worker][shift[worker]]);\n            t = shift[worker]; shift[worker] = shift[i]; shift[i] = t;\n        }\n    }\n}",
+  "time": [
+   "O(n!)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "java_floors_of_tree",
+  "language": "java",
+  "code": "static java.util.List<java.util.List<Integer>> floors(Node root) {\n    java.util.List<java.util.List<Integer>> all = new java.util.ArrayList<>();\n    if (root == null) return all;\n    java.util.Queue<Node> line = new java.util.ArrayDeque<>();\n    line.add(root);\n    while (!line.isEmpty()) {\n        int width = line.size();\n        java.util.List<Integer> floor = new java.util.ArrayList<>();\n        for (int i = 0; i < width; i++) {\n            Node cur = line.poll();\n            floor.add(cur.val);\n            if (cur.left != null) line.add(cur.left);\n            if (cur.right != null) line.add(cur.right);\n        }\n        all.add(floor);\n    }\n    return all;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "java_roster_order",
+  "language": "java",
+  "code": "record Student(String surname, String firstName, int year) {}\n\nstatic java.util.List<Student> roster(java.util.List<Student> enrolled) {\n    java.util.List<Student> copy = new java.util.ArrayList<>(enrolled);\n    copy.sort(java.util.Comparator\n            .comparingInt(Student::year)\n            .thenComparing(Student::surname)\n            .thenComparing(Student::firstName));\n    return copy;\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "java_turn_photo",
+  "language": "java",
+  "code": "// quarter turn clockwise; the image is n x n\nstatic void turn(int[][] img) {\n    int n = img.length;\n    for (int layer = 0; layer < n / 2; layer++) {\n        int last = n - 1 - layer;\n        for (int i = layer; i < last; i++) {\n            int off = i - layer;\n            int keep = img[layer][i];\n            img[layer][i] = img[last - off][layer];\n            img[last - off][layer] = img[last][last - off];\n            img[last][last - off] = img[i][last];\n            img[i][last] = keep;\n        }\n    }\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "java_star_pyramid",
+  "language": "java",
+  "code": "public class Stars {\n    static String pyramid(int rows) {\n        StringBuilder art = new StringBuilder();\n        for (int r = 1; r <= rows; r++) {\n            for (int s = 0; s < r; s++) {\n                art.append('*');\n            }\n            art.append('\\n');\n        }\n        return art.toString();\n    }\n\n    public static void main(String[] args) {\n        System.out.print(pyramid(5));\n    }\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n²)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_letter_histogram",
+  "language": "cpp",
+  "code": "#include <array>\n#include <cctype>\n#include <string>\n\nchar mostUsed(const std::string& text) {\n    std::array<int, 26> seen{};\n    for (unsigned char ch : text) {\n        if (std::isalpha(ch)) seen[std::tolower(ch) - 'a']++;\n    }\n    int top = 0;\n    for (int i = 1; i < 26; i++) {\n        if (seen[i] > seen[top]) top = i;\n    }\n    return static_cast<char>('a' + top);\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_guest_list",
+  "language": "cpp",
+  "code": "#include <set>\n#include <string>\n#include <vector>\n\nint headCount(const std::vector<std::string>& signups) {\n    std::set<std::string> guests;\n    for (const auto& name : signups) {\n        guests.insert(name);\n    }\n    return static_cast<int>(guests.size());\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "cpp_height_chart",
+  "language": "cpp",
+  "code": "#include <vector>\n\n// square grid: every row increases left to right, every column top to bottom\nbool present(const std::vector<std::vector<int>>& grid, int x) {\n    int n = static_cast<int>(grid.size());\n    int row = 0, col = n - 1;\n    while (row < n && col >= 0) {\n        if (grid[row][col] == x) return true;\n        if (grid[row][col] > x) col--;\n        else row++;\n    }\n    return false;\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "cpp_triple_check",
+  "language": "cpp",
+  "code": "bool isTripleChain(long long x) {\n    if (x <= 0) return false;\n    while (x % 3 == 0) {\n        x /= 3;\n    }\n    return x == 1;\n}",
+  "time": [
+   "O(log n)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "ts_price_filter",
+  "language": "typescript",
+  "code": "interface Product {\n  sku: string;\n  price: number;\n  inStock: boolean;\n}\n\nexport function affordable(products: Product[], max: number): string[] {\n  return products\n    .filter((p) => p.inStock && p.price <= max)\n    .map((p) => p.sku);\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "ts_tag_cloud",
+  "language": "typescript",
+  "code": "export function tagCloud(tags: string[]): [string, number][] {\n  const counts = new Map<string, number>();\n  for (const raw of tags) {\n    const tag = raw.trim().toLowerCase();\n    counts.set(tag, (counts.get(tag) ?? 0) + 1);\n  }\n  return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);\n}\n\nconsole.log(tagCloud([\"css\", \"TS\", \"ts \", \"html\", \"css\", \"ts\"]));",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "ts_leaderboard_places",
+  "language": "typescript",
+  "code": "interface Player {\n  id: string;\n  score: number;\n}\n\nexport function places(players: Player[]): Map<string, number> {\n  const out = new Map<string, number>();\n  for (const p of players) {\n    const ahead = players.filter((q) => q.score > p.score).length;\n    out.set(p.id, ahead + 1);\n  }\n  return out;\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "ts_knockout_cup",
+  "language": "typescript",
+  "code": "type Team = { name: string; rating: number };\n\nfunction champion(teams: Team[]): Team {\n  if (teams.length === 1) return teams[0];\n  const through: Team[] = [];\n  for (let i = 0; i < teams.length; i += 2) {\n    const a = teams[i];\n    const b = teams[i + 1] ?? a;\n    through.push(a.rating >= b.rating ? a : b);\n  }\n  return champion(through);\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "go_friend_trios",
+  "language": "go",
+  "code": "// knows is a symmetric square matrix\nfunc trios(knows [][]bool) int {\n\tn := len(knows)\n\ttotal := 0\n\tfor i := 0; i < n; i++ {\n\t\tfor j := i + 1; j < n; j++ {\n\t\t\tif !knows[i][j] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tfor k := j + 1; k < n; k++ {\n\t\t\t\tif knows[i][k] && knows[j][k] {\n\t\t\t\t\ttotal++\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\treturn total\n}",
+  "time": [
+   "O(n³)"
+  ],
+  "space": [
+   "O(1)"
+  ]
+ },
+ {
+  "name": "go_fizz_lines",
+  "language": "go",
+  "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc fizz(limit int) []string {\n\tlines := make([]string, 0, limit)\n\tfor i := 1; i <= limit; i++ {\n\t\tswitch {\n\t\tcase i%15 == 0:\n\t\t\tlines = append(lines, \"FizzBuzz\")\n\t\tcase i%3 == 0:\n\t\t\tlines = append(lines, \"Fizz\")\n\t\tcase i%5 == 0:\n\t\t\tlines = append(lines, \"Buzz\")\n\t\tdefault:\n\t\t\tlines = append(lines, strconv.Itoa(i))\n\t\t}\n\t}\n\treturn lines\n}\n\nfunc main() {\n\tfmt.Println(fizz(15))\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "go_restart_cascade",
+  "language": "go",
+  "code": "// dependents[s] lists the services that must restart when s does\nfunc affected(dependents map[string][]string, failed string) []string {\n\tseen := map[string]bool{}\n\torder := []string{}\n\tvar mark func(s string)\n\tmark = func(s string) {\n\t\tif seen[s] {\n\t\t\treturn\n\t\t}\n\t\tseen[s] = true\n\t\torder = append(order, s)\n\t\tfor _, d := range dependents[s] {\n\t\t\tmark(d)\n\t\t}\n\t}\n\tmark(failed)\n\treturn order\n}",
+  "time": [
+   "O(V + E)"
+  ],
+  "space": [
+   "O(n)",
+   "O(V + E)"
+  ]
+ },
+ {
+  "name": "go_undo_history",
+  "language": "go",
+  "code": "// keep a snapshot after every keystroke so that undo is instant\nfunc history(keys []rune) [][]rune {\n\tcurrent := []rune{}\n\tsaved := [][]rune{}\n\tfor _, k := range keys {\n\t\tcurrent = append(current, k)\n\t\tsnap := make([]rune, len(current))\n\t\tcopy(snap, current)\n\t\tsaved = append(saved, snap)\n\t}\n\treturn saved\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n²)",
+   "O(n)"
+  ]
+ },
+ {
+  "name": "rust_word_tally",
+  "language": "rust",
+  "code": "use std::collections::HashMap;\n\nfn word_tally(text: &str) -> HashMap<&str, u32> {\n    let mut tally = HashMap::new();\n    for word in text.split_whitespace() {\n        *tally.entry(word).or_insert(0) += 1;\n    }\n    tally\n}\n\nfn main() {\n    println!(\"{:?}\", word_tally(\"to be or not to be\"));\n}",
+  "time": [
+   "O(n)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "rust_distinct_visitors",
+  "language": "rust",
+  "code": "fn distinct(ids: &mut Vec<u64>) -> usize {\n    ids.sort_unstable();\n    ids.dedup();\n    ids.len()\n}",
+  "time": [
+   "O(n log n)"
+  ],
+  "space": [
+   "O(log n)",
+   "O(1)"
+  ]
+ },
+ {
+  "name": "rust_stamp_strips",
+  "language": "rust",
+  "code": "// ways to build a strip of length len from pieces of any length, order matters\nfn strips(len: u32) -> u64 {\n    if len == 0 {\n        return 1;\n    }\n    let mut ways = 0;\n    for first in 1..=len {\n        ways += strips(len - first);\n    }\n    ways\n}",
+  "time": [
+   "O(2ⁿ)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ },
+ {
+  "name": "rust_keep_ranked",
+  "language": "rust",
+  "code": "fn ranked(stream: &[i32]) -> Vec<i32> {\n    let mut board: Vec<i32> = Vec::new();\n    for &score in stream {\n        let at = match board.binary_search(&score) {\n            Ok(i) => i,\n            Err(i) => i,\n        };\n        board.insert(at, score);\n    }\n    board\n}",
+  "time": [
+   "O(n²)"
+  ],
+  "space": [
+   "O(n)"
+  ]
+ }
+]
