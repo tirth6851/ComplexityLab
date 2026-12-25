@@ -80,6 +80,9 @@ const SAME_SHAPE: Record<string, string> = {
   "O((V + E) log V)": "O(n log n)",
   "O(n log log n)": "O(n)",
   "O(n√n)": "O(n√n)",
+  "O(α(n))": "O(1)",
+  "O(n α(n))": "O(n)",
+  "O(n · n!)": "O(n!)",
 };
 
 /** null when the measurement cannot settle it. */

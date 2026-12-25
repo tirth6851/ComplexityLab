@@ -393,6 +393,8 @@ function braceFunctions(src: string, language: string, fns: Fn[], level = 0): st
       }
     }
     if (NOT_A_FUNCTION.test(name) || src[m.index - 1] === ".") continue;
+    // "while (!isSorted(a)) {" calls isSorted; the brace belongs to the loop.
+    if (/\b(?:if|while|for|switch|return)\b[^;{}\n]*$/.test(src.slice(Math.max(0, m.index - 200), m.index))) continue;
 
     let from: number;
     let to: number;

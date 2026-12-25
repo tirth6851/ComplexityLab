@@ -160,7 +160,7 @@ export function analyzeCode(input: AnalyzeCodeInput): CodeAnalysis {
     };
   }
 
-  const { loopDepth, recursive, doubts, notes: found, ...costs } = estimate(
+  const { loopDepth, recursive, doubts, notes: found, reason: special, ...costs } = estimate(
     // Python's indentation carries meaning; elsewhere runs of spaces do not.
     language === "python" ? source : code,
     language,
@@ -181,13 +181,14 @@ export function analyzeCode(input: AnalyzeCodeInput): CodeAnalysis {
 
   const timeTier = tierFromNotation(time);
   const reason =
-    time === "O(1)"
+    special ??
+    (time === "O(1)"
       ? "Nothing here repeats more often as the input grows."
       : recursive
         ? "Counted from how often the function calls itself and the work in each call."
         : loopDepth > 0
           ? "Counted from how often the loops run and the work inside them."
-          : "Comes from a library call that reads the whole input.";
+          : "Comes from a library call that reads the whole input.");
 
   return {
     time: { notation: time, tier: timeTier, reason },

@@ -40,6 +40,8 @@ export function growthValue(notation: string, n: number): number {
       return Math.min(2 ** Math.min(size, 1000), Number.MAX_VALUE);
     case "o(n!)":
       return Math.min(Math.exp(Math.min(logFactorial(size), 700)), Number.MAX_VALUE);
+    case "o(n·n!)":
+      return Math.min(Math.exp(Math.min(logFactorial(size) + Math.log(size), 700)), Number.MAX_VALUE);
     default:
       return productValue(normalize(notation), size);
   }
@@ -48,7 +50,9 @@ export function growthValue(notation: string, n: number): number {
 /** Products such as n·m, n⁴, √n, n² log n and log² n, with every input of size n. */
 function productValue(notation: string, size: number): number {
   const logs = /log[²2]/.test(notation) ? 2 : /log/.test(notation) ? 1 : 0;
-  const poly = notation.replace(/log.*$/, "");
+  // α(n) is at most 4 for any input that fits in a computer, so it is left out.
+  const poly = notation.replace(/log.*$/, "").replace("α(n)", "");
+  if (poly === "o()" && logs === 0) return 1;
   const digit = /n\^?([2-9²³⁴⁵⁶⁷⁸⁹])/.exec(poly)?.[1] ?? "";
   const power = Number(digit) || "²³⁴⁵⁶⁷⁸⁹".indexOf(digit || " ") + 2;
   let value = /√n/.test(poly) ? Math.sqrt(size) : 1;

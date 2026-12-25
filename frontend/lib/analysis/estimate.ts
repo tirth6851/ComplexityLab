@@ -1,10 +1,12 @@
 import {
   EXP,
+  ALPHA,
   FACT,
   GRAPH,
   LIN,
   LOG,
   NLOGN,
+  SHUFFLES,
   ONE,
   SQRT,
   isOne,
@@ -15,6 +17,8 @@ import {
 import { parseProgram, splitTop, type Fn, type Loop, type Region } from "./parse";
 
 export interface Estimate {
+  /** Replaces the usual explanation of the time when a known pattern needs its own. */
+  reason?: string;
   time: Cost;
   space: Cost;
   loopDepth: number;
@@ -117,6 +121,11 @@ class Names {
     const value = this.valueOf(name);
     if (value !== undefined && /^(?:\[|list\s*\(|new Array|new ArrayList|vec!)/.test(value)) return false;
     return HASH_NAME.test(name);
+  }
+
+  /** Union-find that hangs the smaller tree under the larger one. */
+  joinsByRank(): boolean {
+    return /(?:rank|size|sz|height|weight)\w*\[[^\]\n]+\] ?[<>]/i.test(this.code);
   }
 
   private mutated(name: string): boolean {
@@ -295,7 +304,34 @@ function change(name: string, body: string, names: Names) {
   return { scaled: scaled || divided, stepped, removed, linked, toMiddle };
 }
 
+/** "Shuffle until it happens to be sorted", as in bogosort. */
+function shufflesUntilSorted(text: string): boolean {
+  return (
+    /shuffle\w*\s*\(/i.test(text) &&
+    /sorted|in_?order|\[ ?(\w+) ?\] ?>=? ?\w+\[ ?\1 ?\+ ?1 ?\]|\[ ?(\w+) ?- ?1 ?\] ?>=? ?\w+\[ ?\2 ?\]/i.test(text)
+  );
+}
+
+/** Climbing parent[x] to the root of a union-find tree. */
+function climb(condition: string, body: string, names: Names): Cost | null {
+  const step = /(?:^|[^\w.])(\w+) ?= ?([\w.]+)\[ ?\1 ?\]/.exec(body);
+  if (!step || !new RegExp(`\\b${step[1]}\\b`).test(condition)) return null;
+  const [, node, parents] = step;
+  const root = new RegExp(`${escape(parents)}\\[ ?${node} ?\\] ?!==? ?${node}\\b|\\b${node} ?!==? ?${escape(parents)}\\[ ?${node} ?\\]`);
+  if (!root.test(condition)) return null;
+  const compresses = new RegExp(`${escape(parents)}\\[ ?${node} ?\\] ?=(?!=)`).test(body);
+  return unionFindCost(compresses, names.joinsByRank());
+}
+
+function unionFindCost(compresses: boolean, byRank: boolean): Cost {
+  if (compresses && byRank) return ALPHA;
+  return compresses || byRank ? LOG : LIN;
+}
+
 function whileIterations(condition: string, body: string, names: Names): Iterations {
+  if (shufflesUntilSorted(`${condition}\n${body}`)) return { cost: SHUFFLES, sets: [] };
+  const climbed = climb(condition, body, names);
+  if (climbed) return { cost: climbed, sets: [] };
   const forever = /^\(?\s*(?:true|True|1)?\s*\)?$/.test(condition);
   const text = forever ? body.slice(0, 2000) : condition;
   const candidates = [...new Set(text.match(IDENT) ?? [])].slice(0, 30);
@@ -719,6 +755,16 @@ class Estimator {
         this.doubts.add(`${name}() is not in the code, so its cost is unknown`);
       }
     }
+    // uf.union(a, b): follow a method when its object is made from a class in this code.
+    // Union-find is followed on any object, as it is usually passed in as a parameter.
+    for (const m of own.matchAll(/(?<![\w$.])(\w+)\.(\w+)\s*\(/g)) {
+      const target = this.byName.get(m[2]);
+      if (!target || target === self || /^(?:self|this)$/.test(m[1])) continue;
+      const made = /^(?:new )?([A-Z]\w*) ?\(/.exec(this.names.valueOf(m[1]) ?? "")?.[1];
+      const ours = !!made && new RegExp(`\\bclass ${made}\\b`).test(this.whole);
+      const cost = ours || this.names.joinsByRank() ? this.fn(target) : ONE;
+      if (ours || cost.alpha) total = maxCost(total, cost);
+    }
     if (/(?:self|this)\.(\w+)\s*\(/.test(own)) {
       for (const m of own.matchAll(/(?:self|this)\.(\w+)\s*\(/g)) {
         const target = this.byName.get(m[1]);
@@ -981,6 +1027,22 @@ class Estimator {
     if (!calls.length) return plain;
     this.recursive = true;
 
+    if (shufflesUntilSorted(text)) {
+      this.allocate(LIN);
+      return SHUFFLES;
+    }
+    // parent[x] = find(parent[x]): the walk flattens the tree for later calls.
+    const upward = calls.length === 1 ? /(?:^|[ ,(])([\w.]+\[ ?(\w+) ?\])$/.exec(calls[0].args.trim()) : null;
+    if (upward && fn.params.includes(upward[2])) {
+      const target = upward[1].replace(/[$.[\]]/g, "\\$&");
+      const climbs = new RegExp(`${target} ?[!=]==? ?${upward[2]}\\b|\\b${upward[2]} ?[!=]==? ?${target}`);
+      if (climbs.test(text)) {
+        const cost = unionFindCost(new RegExp(`${target} ?=(?!=)`).test(text), this.names.joinsByRank());
+        this.allocate(cost.p ? LIN : LOG);
+        return cost;
+      }
+    }
+
     const looped: { loop: Loop; it: Iterations }[] = [];
     const visit = (region: Region) => {
       for (const loop of region.loops) {
@@ -1184,6 +1246,21 @@ function depthOf(region: Region): number {
   return region.loops.reduce((deepest, loop) => Math.max(deepest, 1 + depthOf(loop.body)), 0);
 }
 
+const NEARLY_CONSTANT =
+  "O(α(n)) on average over many calls. α(n) stays below 5 for any real input, so that is almost constant";
+
+function specialReason(time: Cost, unionFind: boolean): string | undefined {
+  if (time.random) {
+    return "This is the average, not the worst case: it shuffles until the order happens to be right, about n! tries of n steps each. With bad luck it never ends.";
+  }
+  if (!unionFind) return undefined;
+  if (time.alpha) return `Each find or union takes ${NEARLY_CONSTANT}.`;
+  if (time.p === 1 && time.l === 0 && !time.x) {
+    return `Setting up the n items takes O(n), once. After that, each find or union takes only ${NEARLY_CONSTANT}.`;
+  }
+  return undefined;
+}
+
 /** `code` must already have comments and strings blanked out. */
 export function estimate(code: string, language: string): Estimate {
   const { fns, rest } = parseProgram(code, language);
@@ -1193,7 +1270,9 @@ export function estimate(code: string, language: string): Estimate {
 
   const time = maxCost(estimator.top(rest), ...fns.map((fn) => estimator.fn(fn)));
   estimator.finish(time);
+  const reason = specialReason(time, fns.some((fn) => estimator.fn(fn).alpha));
   return {
+    reason,
     time,
     space: estimator.space,
     loopDepth: Math.max(depthOf(rest), ...fns.map((fn) => depthOf(fn.body)), 0),
