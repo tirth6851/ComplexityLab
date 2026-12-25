@@ -70,6 +70,20 @@ export function complexityTier(c: Complexity): ComplexityTier {
   return LEVEL_TIER[LEVELS[c]];
 }
 
+/** True when two spellings name the same class: O(n^2) and O(n²), O(m * n) and O(n·m). */
+export function sameNotation(a: string, b: string): boolean {
+  const plain = (notation: string) =>
+    notation
+      .toLowerCase()
+      .replace(/[\s*·×]+/g, "")
+      .replace(/\^\(([2-9n])\)/g, "^$1")
+      .replace(/\^([2-9n])/g, (_, power: string) => (power === "n" ? "ⁿ" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(power)]))
+      .replace("sqrt(n)", "√n")
+      .replace("(mn)", "(nm)")
+      .replace("(e+v)", "(v+e)");
+  return plain(a) === plain(b);
+}
+
 /**
  * Best-effort tier for an arbitrary Big-O string (e.g. analyzer output that
  * isn't one of the known `Complexity` literals). Mirrors the canonical
@@ -83,14 +97,18 @@ export function complexityTier(c: Complexity): ComplexityTier {
  * precede the bare-log check (`n log n` is `fair`, not `optimal`).
  */
 export function tierFromNotation(notation = ""): ComplexityTier {
-  const n = notation.toLowerCase().replace(/[\s*·]+/g, "");
+  const n = notation
+    .toLowerCase()
+    .replace(/[\s*·]+/g, "")
+    // The square in log² n is on the logarithm, not on n.
+    .replace(/log[²2]n/, "logn");
 
   // Factorial / exponential (base^n, nⁿ).
   if (/!|\^n|ⁿ/.test(n)) return "critical";
   // Polynomial of degree ≥ 2 (n², n³, n^4, n^10, …).
-  if (/\^(?:[2-9]|\d\d)|[²³⁴⁵⁶⁷⁸⁹]/.test(n)) return "poor";
+  if (/\^(?:[2-9]|\d\d)|[²³⁴⁵⁶⁷⁸⁹]|\(nm|n√n/.test(n)) return "poor";
   // Linearithmic (n log n) — must precede the bare-log check below.
-  if (/nlog/.test(n)) return "fair";
+  if (/nlog|\)log/.test(n)) return "fair";
   // Logarithmic or constant.
   if (/log/.test(n) || /\(1\)|\(c\)/.test(n)) return "optimal";
   // Linear (n) and anything unrecognized.

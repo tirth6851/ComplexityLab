@@ -27,7 +27,7 @@ block the Vercel auto-deploy — treat a red CI run on `main` as an incident.
 - **Framework:** Next.js (App Router) + TypeScript + Tailwind CSS — app lives in `frontend/`
 - **Auth:** Clerk (Google-only, dev instance — must upgrade to production before public launch)
 - **Database:** Supabase (Postgres + Row Level Security)
-- **LLM inference:** Groq (`llama-3.3-70b-versatile`), deterministic heuristic fallback
+- **LLM inference:** Groq (`openai/gpt-oss-120b`), deterministic heuristic fallback
 - **Testing:** Vitest + Testing Library (jsdom)
 - **Deployment:** Vercel (auto-deploy from `main`; Root Dir = `frontend`)
 

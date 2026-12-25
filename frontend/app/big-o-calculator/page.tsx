@@ -25,15 +25,19 @@ const FAQS = [
   },
   {
     q: "Is my code saved?",
-    a: "ComplexityLab does not save or log code pasted on this page. When AI analysis runs, the code is sent to our AI provider, Groq, to produce the result.",
+    a: "No. The calculator reads your code in your own browser. Your code leaves your device only if you press \"Get a second opinion\", which sends it to our AI provider, Groq. ComplexityLab does not save or log it.",
   },
   {
     q: "How accurate is the result?",
     a: "Treat it as an estimate. Static analysis cannot know everything about a program, such as the cost of a library call or how your input is shaped. Check the reasoning against the code, especially before an interview.",
   },
   {
-    q: "Why did I get a heuristic result instead of an AI one?",
-    a: `Free AI analyses are limited to ${PUBLIC_AI_IP_DAILY_CAP} per visitor per day, with a shared daily limit for everyone. When a limit is reached or the AI service is unavailable, a built-in pattern-based analyzer answers instead, and the result says so.`,
+    q: "Does it use AI?",
+    a: `Not for the main answer. That comes from fixed rules about loops, recursion and library calls, so the same code always gets the same answer. You can ask AI for a second opinion up to ${PUBLIC_AI_IP_DAILY_CAP} times a day, within a daily limit shared by all visitors.`,
+  },
+  {
+    q: "Can it time my code?",
+    a: "Yes, for JavaScript. Press \"Measure it\" and the calculator runs your function in your browser with bigger and bigger inputs, then shows how the time grows. A timer cannot separate close classes such as O(n) and O(n log n), and it only sees the inputs it tried.",
   },
   {
     q: "Which languages are supported?",
@@ -79,9 +83,10 @@ export default function BigOCalculatorPage() {
 
         <ContentSection heading="What this calculator does">
           <p>
-            It reads your source code without running it and estimates how the running
-            time and extra memory grow as the input grows. It looks at loops and how they
-            nest, recursion, sorting calls, and the data structures the code builds. You
+            It reads your source code and works out how the running time and extra memory
+            grow as the input grows. It looks at loops and how they nest, recursion, library
+            calls that hide a loop, and the data structures the code builds. When it cannot
+            follow part of the code, it says so. JavaScript can also be timed for real. You
             can submit up to {PUBLIC_MAX_CODE_LENGTH.toLocaleString("en-US")} characters.
           </p>
         </ContentSection>

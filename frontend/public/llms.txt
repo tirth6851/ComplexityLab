@@ -2,7 +2,7 @@
 
 > Free Big-O calculator and reference pages on time and space complexity. The calculator needs no sign-up.
 
-The calculator reads source code without running it and estimates time and space complexity with a short explanation. Treat results as estimates. It supports TypeScript, JavaScript, Python, Java, Go, Rust and C++.
+The calculator reads source code with fixed rules and gives its time and space complexity with a short explanation. It says when it is not sure. JavaScript functions can also be timed in the browser at growing input sizes, and an AI second opinion is optional. Treat results as estimates. It supports TypeScript, JavaScript, Python, Java, Go, Rust and C++.
 
 ## Tool
 

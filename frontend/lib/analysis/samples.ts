@@ -420,7 +420,7 @@ func merge(a, b []int) []int {
     {
       id: "go-matrix",
       name: "Matrix sum (nested loops)",
-      expectedTime: "O(n²)",
+      expectedTime: "O(n·m)",
       code: `package main
 
 func matrixSum(matrix [][]int) int {
