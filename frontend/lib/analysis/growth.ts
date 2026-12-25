@@ -40,10 +40,13 @@ export function growthValue(notation: string, n: number): number {
       return Math.min(2 ** Math.min(size, 1000), Number.MAX_VALUE);
     case "o(n!)":
       return Math.min(Math.exp(Math.min(logFactorial(size), 700)), Number.MAX_VALUE);
-    case "o(n·n!)":
-      return Math.min(Math.exp(Math.min(logFactorial(size) + Math.log(size), 700)), Number.MAX_VALUE);
-    default:
-      return productValue(normalize(notation), size);
+    default: {
+      const steep = /^o\((?:n([²³⁴⁵⁶⁷⁸⁹])?·)?(?:(\d+)ⁿ|n!)\)$/.exec(normalize(notation));
+      if (!steep) return productValue(normalize(notation), size);
+      const front = notation.includes("·") ? "²³⁴⁵⁶⁷⁸⁹".indexOf(steep[1] ?? " ") + 2 : 0;
+      const log = steep[2] ? size * Math.log(Number(steep[2])) : logFactorial(size);
+      return Math.min(Math.exp(Math.min(log + front * Math.log(size), 700)), Number.MAX_VALUE);
+    }
   }
 }
 
@@ -53,6 +56,8 @@ function productValue(notation: string, size: number): number {
   // α(n) is at most 4 for any input that fits in a computer, so it is left out.
   const poly = notation.replace(/log.*$/, "").replace("α(n)", "");
   if (poly === "o()" && logs === 0) return 1;
+  const odd = /n\^(\d+\.\d+|\d\d+)/.exec(poly)?.[1];
+  if (odd) return size ** Number(odd) * Math.max(1, Math.log2(size)) ** logs;
   const digit = /n\^?([2-9²³⁴⁵⁶⁷⁸⁹])/.exec(poly)?.[1] ?? "";
   const power = Number(digit) || "²³⁴⁵⁶⁷⁸⁹".indexOf(digit || " ") + 2;
   let value = /√n/.test(poly) ? Math.sqrt(size) : 1;

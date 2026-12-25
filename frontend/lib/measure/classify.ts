@@ -82,11 +82,16 @@ const SAME_SHAPE: Record<string, string> = {
   "O(n√n)": "O(n√n)",
   "O(α(n))": "O(1)",
   "O(n α(n))": "O(n)",
-  "O(n · n!)": "O(n!)",
+  "O(n·d)": "O(n)",
 };
 
 /** null when the measurement cannot settle it. */
 export function agrees(notation: string, growth: Growth | null): boolean | null {
   if (!growth || growth.notations.length === 0) return null;
+  // n^1.58 or n^2.81 falls between the classes a stopwatch can name.
+  if (/n\^\d\.\d/.test(notation)) return null;
+  // One more factor of n, or 3 instead of 2, does not show in a few short timings.
+  const steep = /(?:\d+ⁿ|n!)\)$/.exec(notation)?.[0];
+  if (steep) return growth.notations.includes(steep === "n!)" ? "O(n!)" : "O(2ⁿ)");
   return growth.notations.includes(SAME_SHAPE[notation] ?? notation);
 }

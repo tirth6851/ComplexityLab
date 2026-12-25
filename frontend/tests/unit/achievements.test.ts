@@ -133,12 +133,12 @@ describe("evaluateNewAchievements — all_languages", () => {
 describe("evaluateNewAchievements — found_factorial", () => {
   beforeEach(() => vi.mocked(listUnlockedAchievements).mockReset());
 
-  it("awards found_factorial for O(n!)", async () => {
+  it.each(["O(n!)", "O(n · n!)"])("awards found_factorial for %s", async (timeNotation) => {
     mockUnlocked();
     const earned = await evaluateNewAchievements({
       progress: baseProgress,
       stats: { ...baseStats, totalAnalyses: 1 },
-      timeNotation: "O(n!)",
+      timeNotation,
     });
     expect(earned.map((e) => e.key)).toContain("found_factorial");
   });

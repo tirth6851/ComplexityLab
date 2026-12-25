@@ -40,7 +40,12 @@ export function ComplexityBadge({
   style,
   ...props
 }: ComplexityBadgeProps) {
-  const key = complexity.toLowerCase().replace(/\s/g, "");
+  const key = complexity
+    .toLowerCase()
+    .replace(/\s/g, "")
+    // n · 2ⁿ, 3ⁿ and n · n! take the color of the part that dominates.
+    .replace(/^o\((?:n[²³]?·)?(?=\d+ⁿ|n!)/, "o(")
+    .replace(/\d+ⁿ/, "2ⁿ");
   const c = NOTATION_COLOR[key] ?? FALLBACK;
 
   return (

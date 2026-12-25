@@ -49,6 +49,6 @@ function predicate(
     case "all_languages":
       return stats.distinctLanguages >= 7;
     case "found_factorial":
-      return timeNotation === "O(n!)";
+      return timeNotation.endsWith("n!)");
   }
 }
