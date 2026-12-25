@@ -119,10 +119,11 @@ consent gate mounted in the root layout.
 AnalyzerWorkbench (client)
   ├─ Select language / sample (lib/analysis/languages, samples)
   ├─ CodeEditor (Monaco, dynamic import, theme follows .dark via MutationObserver)
-  └─ Analyze → POST /api/analyze { code, language }
-                  └─ auth() guard → validation → getAnalysisProvider().analyze()
-                        └─ mock provider → lib/analysis/engine.analyzeCode()
+  └─ Analyze → lib/analysis/engine.analyzeCode() in the browser, no request
        ◄─ CodeAnalysis { time, space, verdict, notes[], metrics[], confidence, provider }
+  └─ AiOpinion (only when pressed) → POST /api/analyze { code, language }
+                  └─ auth() guard → validation → getAnalysisProvider().analyze()
+       "Use the AI's answer" makes it the result that is saved
   └─ ResultsPanel
        ├─ VerdictReadout (TIME / SPACE)
        ├─ MetricGauge ×4 (ops @ n=1000, memory, loop depth, confidence)
@@ -134,7 +135,7 @@ AnalyzerWorkbench (client)
 ### The heuristic engine (`lib/analysis/engine.ts`)
 
 Deterministic, no AI, no network. It runs in the browser on `/big-o-calculator` and
-on the server as the fallback for `/analyzer`. Three files do the work:
+for signed-in users on `/analyzer`, and on the server as the AI route's fallback. Three files do the work:
 
 - **`parse.ts`** — splits code into functions and a tree of nested loops (indentation
   for Python, braces and single statements elsewhere; comprehensions and

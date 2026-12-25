@@ -22,7 +22,7 @@ Browser
   │  Client islands (analyzer workbench, theme, nav drawer, consent gate…)
   ▼
 Next.js ── proxy.ts (Clerk middleware: route protection)
-  ├── POST /api/analyze ──► lib/ai registry ──► Groq ──(any failure)──► heuristic engine
+  ├── POST /api/analyze (AI second opinion; the rules run in the browser) ──► lib/ai registry ──► Groq ──(any failure)──► heuristic engine
   └── Server Actions ─────► lib/action-limit ──► lib/db (service role) ──► Supabase
 ```
 
@@ -163,9 +163,9 @@ applied, the app intentionally degrades to error/empty states.
   unparseable/invalid JSON — fall back to the deterministic heuristic engine
   (`lib/analysis/engine.ts`), append a note saying so, and log
   `groq.fallback` with a reason. The analyzer must never fail because the LLM did.
-- The mock provider wraps the heuristic engine (regex/scan-based: loop
-  nesting, halving patterns, recursion shape, memoization, sort calls,
-  allocation growth). Known blind spots are documented in `ROADMAP.md` tech debt.
+- The mock provider wraps the heuristic engine (functions and loop tree, then
+  growth arithmetic; see `ARCHITECTURE.md`). It also answers in the browser on
+  `/analyzer` and `/big-o-calculator`. Known blind spots are documented in `ROADMAP.md` tech debt.
 
 ## 7. Deployment architecture
 

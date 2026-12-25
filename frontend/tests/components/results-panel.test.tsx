@@ -29,8 +29,8 @@ describe("ResultsPanel", () => {
 
     rerender(
       <ResultsPanel
-        status="analyzing"
-        analysis={null}
+        status="done"
+        analysis={analysis}
         idleAction={<button>Run first analysis</button>}
       />,
     );
@@ -39,9 +39,20 @@ describe("ResultsPanel", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders the scanning state", () => {
-    render(<ResultsPanel status="analyzing" analysis={null} />);
-    expect(screen.getByText("Tracing loops, branches, recursion, and allocation patterns.")).toBeInTheDocument();
+  it("says who worked the answer out", () => {
+    const { rerender } = render(<ResultsPanel status="done" analysis={analysis} />);
+    expect(screen.getByText("Worked out by rules, no AI")).toBeInTheDocument();
+    expect(screen.queryByText(/Not sure about this one/)).not.toBeInTheDocument();
+    rerender(<ResultsPanel status="done" analysis={{ ...analysis, provider: "groq" }} />);
+    expect(screen.getByText("AI answer")).toBeInTheDocument();
+  });
+
+  it("warns when the rules are not sure, but not about an AI answer", () => {
+    const unsure = { ...analysis, confidence: 0.65 };
+    const { rerender } = render(<ResultsPanel status="done" analysis={unsure} />);
+    expect(screen.getByText(/Not sure about this one/)).toBeInTheDocument();
+    rerender(<ResultsPanel status="done" analysis={{ ...unsure, provider: "groq" }} />);
+    expect(screen.queryByText(/Not sure about this one/)).not.toBeInTheDocument();
   });
 
   it("renders the error state with the message", () => {
@@ -106,11 +117,6 @@ describe("ResultsPanel screen-reader announcements", () => {
     expect(status).toHaveTextContent("Analysis complete.");
     expect(status).toHaveTextContent(analysis.time.notation);
     expect(status).toHaveTextContent(analysis.space.notation);
-  });
-
-  it("announces progress while analyzing", () => {
-    render(<ResultsPanel status="analyzing" analysis={null} />);
-    expect(screen.getByRole("status")).toHaveTextContent("Analyzing code…");
   });
 
   it("announces failure assertively via role=alert", () => {

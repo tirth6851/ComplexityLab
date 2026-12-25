@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BotMessageSquare, FileCode2, LockKeyhole, Play, ScanLine, Upload, WandSparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { AiOpinion } from "./ai-opinion";
 import { CodeEditor } from "./code-editor";
 import { IntroStrip } from "./intro-strip";
 import { ProfileSync, type AnalyzerProfile } from "./profile-sync";
@@ -14,12 +15,14 @@ import {
   ActivityToast,
   type ActivityToastItem,
 } from "@/components/ui/activity-toast";
+import { analyzeCode } from "@/lib/analysis/engine";
 import { LANGUAGES, languageLabel, type LanguageId } from "@/lib/analysis/languages";
 import { SAMPLES } from "@/lib/analysis/samples";
 import { takeAnalyzerHandoff } from "@/lib/analyzer-handoff";
 import { setChatHandoff } from "@/lib/chat-handoff";
 import { setPlaygroundHandoff } from "@/lib/playground-handoff";
 import { isExecutable } from "@/lib/execute/languages";
+import { MAX_CODE_LENGTH } from "@/lib/limits";
 import type { CodeAnalysis } from "@/lib/ai/types";
 
 export interface AnalyzerWorkbenchProps {
@@ -49,7 +52,6 @@ export function AnalyzerWorkbench({
     language: LanguageId;
   } | null>(null);
   const [activities, setActivities] = React.useState<ActivityToastItem[]>([]);
-  const [analysisProgress, setAnalysisProgress] = React.useState(0);
   const [canSave, setCanSave] = React.useState(true);
   /** Once the user has done anything, a late profile must not swap their code. */
   const touchedRef = React.useRef(false);
@@ -96,36 +98,6 @@ export function AnalyzerWorkbench({
     }
     const sample = samples.find((s) => s.id === id);
     if (sample) setCode(sample.code);
-  }
-
-  const abortRef = React.useRef<AbortController | null>(null);
-  const progressTimersRef = React.useRef<number[]>([]);
-
-  React.useEffect(() => {
-    return () => {
-      abortRef.current?.abort();
-      clearAnalysisProgressTimers();
-    };
-  }, []);
-
-  function clearAnalysisProgressTimers() {
-    progressTimersRef.current.forEach((timer) => window.clearTimeout(timer));
-    progressTimersRef.current = [];
-  }
-
-  function startAnalysisProgress() {
-    clearAnalysisProgressTimers();
-    setAnalysisProgress(0);
-    const phases = [
-      { delay: 120, value: 25 },
-      { delay: 360, value: 55 },
-      { delay: 620, value: 80 },
-    ];
-    progressTimersRef.current = phases.map(({ delay, value }) =>
-      window.setTimeout(() => {
-        setAnalysisProgress((current) => Math.max(current, value));
-      }, delay),
-    );
   }
 
   function dismissActivity(id: string) {
@@ -181,47 +153,29 @@ export function AnalyzerWorkbench({
     }
   }
 
-  async function analyze() {
-    if (status === "analyzing") return;
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    startAnalysisProgress();
-    setStatus("analyzing");
-    setError(null);
-    try {
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        signal: controller.signal,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, language }),
-      });
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as
-          | { error?: string }
-          | null;
-        throw new Error(body?.error ?? `Analysis failed (HTTP ${res.status}).`);
-      }
-      const body = (await res.json()) as { analysis: CodeAnalysis };
-      setAnalyzed({ code, language });
-      setAnalysis(body.analysis);
-      clearAnalysisProgressTimers();
-      setAnalysisProgress(100);
-      setResultVersion((v) => v + 1);
-      setStatus("done");
-    } catch (e) {
-      clearAnalysisProgressTimers();
-      if (e instanceof Error && e.name === "AbortError") return;
-      setAnalysisProgress(0);
-      setError(e instanceof Error ? e.message : "Analysis failed.");
-      setStatus("error");
-    }
+  function showResult(next: CodeAnalysis) {
+    setAnalysis(next);
+    // Remounts the save buttons, so "saved" never refers to an earlier answer.
+    setResultVersion((v) => v + 1);
+    setStatus("done");
   }
 
   function requestAnalyze() {
-    if (empty || status === "analyzing") return;
+    if (empty) return;
     touchedRef.current = true;
-    void analyze();
+    if (code.length > MAX_CODE_LENGTH) {
+      setError(`Code is too large (max ${MAX_CODE_LENGTH.toLocaleString()} characters).`);
+      setStatus("error");
+      return;
+    }
+    try {
+      const result = analyzeCode({ code, language });
+      setAnalyzed({ code, language });
+      showResult(result);
+    } catch {
+      setError("The rules could not read this code. Try a smaller part of it.");
+      setStatus("error");
+    }
   }
 
   function openInPlayground() {
@@ -297,8 +251,8 @@ export function AnalyzerWorkbench({
           </div>
           <div className="grid w-full gap-2 sm:grid-cols-3 lg:w-[420px]">
             {[
-              [WandSparkles, "AI feedback"],
-              [LockKeyhole, "Server-side"],
+              [WandSparkles, "Instant answer"],
+              [LockKeyhole, "In your browser"],
               [FileCode2, `${code.length.toLocaleString()} chars`],
             ].map(([Icon, label]) => (
               <div
@@ -374,14 +328,6 @@ export function AnalyzerWorkbench({
                 height="clamp(360px, 62dvh, 620px)"
                 onRun={requestAnalyze}
               />
-              {status === "analyzing" && (
-                <div
-                  className="pointer-events-none absolute inset-0 overflow-hidden"
-                  aria-hidden
-                >
-                  <div className="animate-sweep inset-x-0 h-16 bg-gradient-to-b from-transparent via-primary/15 to-transparent" />
-                </div>
-              )}
             </div>
 
             <div className="flex min-w-0 flex-col gap-3 border-t border-line-subtle bg-surface-panel/45 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -416,10 +362,10 @@ export function AnalyzerWorkbench({
                 <Button
                   className="w-full sm:w-auto"
                   onClick={requestAnalyze}
-                  disabled={empty || status === "analyzing"}
+                  disabled={empty}
                 >
                   <ScanLine className="h-4 w-4" aria-hidden />
-                  {status === "analyzing" ? "Analyzing..." : "Analyze"}
+                  Analyze
                 </Button>
               </div>
             </div>
@@ -430,7 +376,24 @@ export function AnalyzerWorkbench({
               status={status}
               analysis={analysis}
               error={error}
-              analysisProgress={analysisProgress}
+              opinion={
+                analysis?.provider === "mock" && analyzed ? (
+                  <section
+                    aria-label="Ask AI too"
+                    className="space-y-3 rounded-ds-lg border border-line-subtle bg-surface-panel/45 p-4"
+                  >
+                    <h3 className="font-display text-base font-semibold text-ink-primary">Ask AI too</h3>
+                    <AiOpinion
+                      key={resultVersion}
+                      endpoint="/api/analyze"
+                      code={analyzed.code}
+                      language={analyzed.language}
+                      analysis={analysis}
+                      onUse={showResult}
+                    />
+                  </section>
+                ) : undefined
+              }
               idleAction={
                 <Button
                   variant="outline"
