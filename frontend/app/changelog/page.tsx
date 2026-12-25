@@ -18,6 +18,11 @@ export const metadata: Metadata = {
 
 const ENTRIES = [
   {
+    date: "2026-12-24",
+    title: "Nested loops, recursion, Python sort, and BFS/DFS pages",
+    body: "Added guides to finding the time complexity of nested loops and recursive functions, plus pages on what Python's sort costs and why BFS and DFS run in O(V + E).",
+  },
+  {
     date: "2026-07-25",
     title: "Notation guide, FAQ, and changelog",
     body: "Added a guide explaining the difference between Big-O, Big-Omega, and Big-Theta notation, a frequently-asked-questions reference page, and this changelog.",

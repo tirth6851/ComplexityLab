@@ -243,6 +243,12 @@ export default function QuicksortPage() {
             </Link>{" "}
             — the guaranteed-O(n log n) alternative, at the cost of O(n) auxiliary space.
           </li>
+          <li>
+            <Link href="/algorithms/python-sort" className="text-primary hover:underline">
+              Python Sort
+            </Link>
+            : what sorted() and list.sort() cost.
+          </li>
         </ul>
       </ContentSection>
     </ContentPage>

@@ -36,6 +36,7 @@
 - **Server-rendered consent dialog** with cookie constants and pre-paint script in `lib/consent.ts`.
 - **`components/ui/app-link.tsx`** for public-to-app links (full page load, so Clerk can renew expired session tokens).
 - **SEO:** `lib/seo.ts`, JSON-LD, `app/opengraph-image.tsx`, `public/llms.txt`, truthful sitemap dates, noindex on sign-in/sign-up.
+- **Content pages (branch `content/complexity-guides`, not deployed):** nested loops, recursive functions, Python sort, BFS and DFS. Next ideas: Python lists/dicts/sets, hash maps, O(n log n) vs O(n) vs O(log n), heaps, Dijkstra, master theorem.
 - **Lighthouse mobile (median of 3):** home 79→91, LCP 4.2s→3.3s; calculator 91→92. Gates green: 718 tests / 71 files.
 
 ---

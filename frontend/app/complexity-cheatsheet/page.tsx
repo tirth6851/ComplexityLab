@@ -168,6 +168,17 @@ export default function ComplexityCheatsheetPage() {
           </Link>
         </p>
         <p>
+          For the two patterns people ask about most, see{" "}
+          <Link href="/guides/nested-loops-time-complexity" className="text-primary hover:underline">
+            Nested Loops Time Complexity
+          </Link>{" "}
+          and{" "}
+          <Link href="/guides/recursive-function-time-complexity" className="text-primary hover:underline">
+            Recursive Function Time Complexity
+          </Link>
+          .
+        </p>
+        <p>
           This table covers time complexity — memory usage is analyzed the same way. See{" "}
           <Link href="/guides/space-complexity-explained" className="text-primary hover:underline">
             Space Complexity Explained →

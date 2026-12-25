@@ -215,6 +215,18 @@ export default function SpaceComplexityGuide() {
             </Link>{" "}
             — in-place partitioning, O(log n) to O(n) space depending on pivot luck.
           </li>
+          <li>
+            <Link href="/guides/recursive-function-time-complexity" className="text-primary hover:underline">
+              Recursive Function Time Complexity
+            </Link>
+            : counting calls and work per call.
+          </li>
+          <li>
+            <Link href="/algorithms/bfs-and-dfs" className="text-primary hover:underline">
+              BFS and DFS
+            </Link>
+            : O(V + E) graph search and its memory use.
+          </li>
         </ul>
       </ContentSection>
     </ContentPage>
