@@ -77,9 +77,11 @@ export function sameNotation(a: string, b: string): boolean {
       .toLowerCase()
       .replace(/[\s*·×]+/g, "")
       .replace(/\^\(([2-9n])\)/g, "^$1")
+      .replace(/\^(\d+\.\d{3,})/g, (_, power: string) => `^${Number(power).toFixed(2)}`)
       .replace(/\^([2-9n])/g, (_, power: string) => (power === "n" ? "ⁿ" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(power)]))
       .replace("sqrt(n)", "√n")
       .replace("(mn)", "(nm)")
+      .replace(/\((\d+ⁿ|n!)(n[²³]?)\)/, "($2$1)")
       .replace("(e+v)", "(v+e)");
   return plain(a) === plain(b);
 }
@@ -106,7 +108,7 @@ export function tierFromNotation(notation = ""): ComplexityTier {
   // Factorial / exponential (base^n, nⁿ).
   if (/!|\^n|ⁿ/.test(n)) return "critical";
   // Polynomial of degree ≥ 2 (n², n³, n^4, n^10, …).
-  if (/\^(?:[2-9]|\d\d)|[²³⁴⁵⁶⁷⁸⁹]|\(nm|n√n/.test(n)) return "poor";
+  if (/\^(?:[2-9]|\d\d|1\.\d)|[²³⁴⁵⁶⁷⁸⁹]|\(nm|n√n/.test(n)) return "poor";
   // Linearithmic (n log n) — must precede the bare-log check below.
   if (/nlog|\)log/.test(n)) return "fair";
   // Logarithmic or constant.

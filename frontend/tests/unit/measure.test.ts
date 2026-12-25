@@ -44,6 +44,17 @@ describe("agrees", () => {
     expect(agrees("O(n²)", linear)).toBe(false);
     expect(agrees("O(n)", null)).toBeNull();
   });
+
+  it("does not call a match a mismatch for the finer answers", () => {
+    const exponential = { notations: ["O(2ⁿ)"], label: "", summary: "" };
+    const factorial = { notations: ["O(n!)"], label: "", summary: "" };
+    expect(agrees("O(n · 2ⁿ)", exponential)).toBe(true);
+    expect(agrees("O(3ⁿ)", exponential)).toBe(true);
+    expect(agrees("O(n · n!)", factorial)).toBe(true);
+    expect(agrees("O(n · 2ⁿ)", linear)).toBe(false);
+    expect(agrees("O(n·d)", linear)).toBe(true);
+    expect(agrees("O(n^2.81)", linear)).toBeNull();
+  });
 });
 
 describe("findRunnable", () => {

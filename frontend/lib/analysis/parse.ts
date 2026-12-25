@@ -28,7 +28,7 @@ export interface Fn {
 }
 
 /** Nesting beyond this is treated as flat text, which bounds the work on hostile input. */
-const MAX_NESTING = 40;
+export const MAX_NESTING = 40;
 
 const OPEN = "([{";
 const CLOSE = ")]}";
@@ -428,8 +428,47 @@ function braceFunctions(src: string, language: string, fns: Fn[], level = 0): st
   return rest + src.slice(last);
 }
 
+const SMALL_SIZE = /(?:len\(\w+\)|[\w.]+\.(?:length|size\(\)|len\(\))|\bn|\bsize) ?(?:<=?|==?=?) ?\d{1,2}/.source;
+
+/** Characters in a base case worth reading; longer ones are ordinary code. */
+const MAX_TINY_CASE = 1_500;
+
+/** Work done only when the input is tiny, such as a recursion's base case, does not grow. */
+function dropTinyCases(code: string, language: string): string {
+  const size = new RegExp(SMALL_SIZE);
+  const tiny = (test: string, block: string): boolean => {
+    if (block.length > MAX_TINY_CASE) return false;
+    const end = block.lastIndexOf("return");
+    if (end < 0 || /[{}]/.test(block.slice(end)) || (language === "python" && block.slice(end).trimEnd().includes("\n"))) return false;
+    // Only loops over the thing that was measured are known to be short.
+    const measured = size.exec(test)?.[0].match(/\w+(?=\)|\.|$)|^\w+/)?.[0] ?? "";
+    const headers = block.match(/\b(?:for|while)\b[^\n{]{0,120}/g) ?? [];
+    const own = new RegExp(`\\b(?:${measured}|n|size)\\b(?!\\[)`);
+    return headers.length > 0 && headers.every((header) => own.test(header));
+  };
+  if (language === "python") {
+    return code.replace(
+      new RegExp(`^([ \\t]*)if ${SMALL_SIZE}:[ ]*\\n((?:\\1[ \\t]+[^\\n]*\\n?)+)`, "gm"),
+      (all, indent: string, block: string) =>
+        tiny(all, block) ? `${indent}if n < 2:\n${indent}    return\n` : all,
+    );
+  }
+  const match = matchBrackets(code);
+  let out = "";
+  let last = 0;
+  for (const m of code.matchAll(new RegExp(`\\bif ?\\(? ?${SMALL_SIZE} ?\\)? ?\\{`, "g"))) {
+    const open = m.index + m[0].length - 1;
+    if (open < last || match[open] - open > MAX_TINY_CASE) continue;
+    if (!tiny(m[0], code.slice(open + 1, match[open]))) continue;
+    out += `${code.slice(last, open + 1)} return; `;
+    last = match[open];
+  }
+  return out + code.slice(last);
+}
+
 /** Named functions, plus whatever code sits outside them. */
-export function parseProgram(code: string, language: string): { fns: Fn[]; rest: Region } {
+export function parseProgram(source: string, language: string): { fns: Fn[]; rest: Region } {
+  const code = dropTinyCases(source, language);
   const fns: Fn[] = [];
   if (language === "python") {
     const rest = pythonFunctions(joinContinuations(code), fns);

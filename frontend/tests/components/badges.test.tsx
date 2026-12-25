@@ -46,3 +46,14 @@ describe("ComplexityBadge", () => {
     expect(screen.getByText("O(α(n))")).toBeInTheDocument();
   });
 });
+
+describe("ComplexityBadge on the finer notations", () => {
+  it.each([
+    ["O(n · 2ⁿ)", "var(--c-exp)"],
+    ["O(3ⁿ)", "var(--c-exp)"],
+    ["O(n · n!)", "var(--c-fact)"],
+  ])("colors %s by its dominant part", (complexity, color) => {
+    render(<ComplexityBadge complexity={complexity} />);
+    expect(screen.getByText(complexity).style.color).toBe(color);
+  });
+});
