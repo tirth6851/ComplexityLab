@@ -109,7 +109,7 @@ Run all gates from `frontend/`:
 npm run typecheck   # 0 errors required
 npm run lint        # 0 errors, 0 warnings required
 npm run build       # all routes must compile
-npm run test        # all tests must pass (currently 299 tests / 36 files)
+npm run test        # all tests must pass (currently 1,260 tests / 76 files)
 ```
 
 **All four gates must be green before any commit or feature is considered done.**
